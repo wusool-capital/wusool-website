@@ -6,6 +6,11 @@ on:
     branches: [main]
   # Started by the Sanity publish webhook (README, "Content deploys").
   workflow_dispatch:
+    inputs:
+      document:
+        description: Sanity document that started the run (set by the webhook)
+        required: false
+        type: string
 
 # One run per branch or PR. Pushes and publishes queue so deploys land in
 # order, and a burst of publishes collapses into one pending run. A new push
@@ -42,6 +47,8 @@ jobs:
   build:
     needs: verify
     runs-on: ubuntu-latest
+    outputs:
+      details: ${{ steps.details.outputs.text }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -60,11 +67,35 @@ jobs:
         if: needs.verify.outputs.verified != 'true'
       - run: npm run check:tokens
         if: needs.verify.outputs.verified != 'true'
+      # The content steps keep their logs for the Slack alert, so editors
+      # see what to fix without opening GitHub.
+      - run: npm run -s check:content 2>&1 | tee content.log
+        shell: bash
       # Where the tools post leads: the production tools host. Its LEAD_MAGNET_ALLOWED_ORIGINS must list this site's origin.
-      - run: npm run build
+      - run: npm run build 2>&1 | tee build.log
+        shell: bash
         env:
           PUBLIC_TOOLS_API: https://tools.wusoolcapital.com
-      - run: npm run check:dist
+      - run: npm run -s check:dist 2>&1 | tee dist.log
+        shell: bash
+      # Only the content checks write for editors. Other failures are for a
+      # developer, so their logs stay in the run.
+      - id: details
+        if: failure() && github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: |
+          log=$(for f in dist.log build.log content.log; do [ -f "$f" ] && echo "$f" && break; done)
+          [ "$log" = content.log ] || [ "$log" = dist.log ] || exit 0
+          lines=$(grep -c . "$log")
+          eof=$(openssl rand -hex 8)
+          {
+            echo "text<<$eof"
+            echo '```'
+            grep . "$log" | head -n 20
+            echo '```'
+            [ "$lines" -gt 20 ] && echo "And $((lines - 20)) more lines in the run."
+            echo "$eof"
+          } >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: dist
@@ -191,3 +222,33 @@ jobs:
       - run: npx wrangler deploy --message "${GITHUB_SHA::7}"
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
+  # A failed Sanity publish leaves the edit off the live site with no other
+  # signal, so tell the team in Slack.
+  notify-failure:
+    needs: [verify, build, e2e, lhci, studio, deploy]
+    if: failure() && github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - id: message
+        shell: bash
+        env:
+          DOC: ${{ inputs.document }}
+          DETAILS: ${{ needs.build.outputs.details }}
+        run: |
+          eof=$(openssl rand -hex 8)
+          {
+            echo "text<<$eof"
+            echo "❌ Website deploy failed after a Sanity publish. The change is not live yet."
+            if [ -n "$DOC" ]; then echo "Published: $DOC"; fi
+            if [ -n "$DETAILS" ]; then echo "$DETAILS"; else echo "A developer needs to look at the run."; fi
+            echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo "$eof"
+          } >> "$GITHUB_OUTPUT"
+      - uses: slackapi/slack-github-action@v2
+        with:
+          method: chat.postMessage
+          token: ${{ secrets.SLACK_BOT_TOKEN }}
+          payload: |
+            channel: C0CH5M2C8BE
+            text: ${{ toJSON(steps.message.outputs.text) }}
