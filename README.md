@@ -88,21 +88,23 @@ Set up once by an admin. The webhook only starts a CI run, so the token it holds
 
 Webhook settings. The filter lists every document type in `studio/schemas`, so system writes such as schema deploys do not start a build. Add a new document type to it when one is created.
 
-| Setting      | Value                                                                                                                            |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| URL          | `https://api.github.com/repos/wusool-capital/wusool-website/actions/workflows/ci.yml/dispatches`                                 |
-| Dataset      | `production`                                                                                                                     |
-| Trigger on   | Create, Update, Delete                                                                                                           |
-| Filter       | `_type in ["page", "insights", "report", "industry", "teamMember", "career", "partner", "legal", "siteSettings", "transaction"]` |
-| Projection   | `{"ref": "main"}`                                                                                                                |
-| HTTP method  | POST                                                                                                                             |
-| HTTP headers | `Authorization: Bearer <token>` and `Accept: application/vnd.github+json`                                                        |
-| Drafts       | Off                                                                                                                              |
-| Versions     | Off                                                                                                                              |
+| Setting      | Value                                                                                                                                                 |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| URL          | `https://api.github.com/repos/wusool-capital/wusool-website/actions/workflows/ci.yml/dispatches`                                                      |
+| Dataset      | `production`                                                                                                                                          |
+| Trigger on   | Create, Update, Delete                                                                                                                                |
+| Filter       | `_type in ["page", "insights", "report", "industry", "teamMember", "career", "partner", "legal", "siteSettings", "transaction"]`                      |
+| Projection   | `{"ref": "main", "inputs": {"document": coalesce(delta::operation() + " " + _type + " \"" + coalesce(title, name, _id) + "\"", "unknown document")}}` |
+| HTTP method  | POST                                                                                                                                                  |
+| HTTP headers | `Authorization: Bearer <token>` and `Accept: application/vnd.github+json`                                                                             |
+| Drafts       | Off                                                                                                                                                   |
+| Versions     | Off                                                                                                                                                   |
 
 If the token expires, the attempts log shows `401` and publishes stop deploying. A manual deploy is `gh workflow run ci.yml --ref main`.
 
-When a publish run fails, the `notify-failure` job posts the reason and the run link to Slack channel `C0CH5M2C8BE` as the wusool-toolkit bot. Before the build, `npm run check:content` lists every published document missing a field the build needs, so the alert names all of them at once. It reads the `SLACK_BOT_TOKEN` repo secret (from `slack_bot_token` in AWS secret `/wusool/prod/toolkit`), and the bot must be a member of the channel. An expired webhook token starts no run, so it sends no alert.
+The projection passes the published document to the run as the `document` input, so a failure alert can name it. GitHub rejects inputs the workflow does not declare, so the workflow must declare `document` before the webhook sends it.
+
+When a publish run fails, the `notify-failure` job posts to Slack channel `C0CH5M2C8BE` as the wusool-toolkit bot: the published document, the run link and, when a content check failed, its output (up to 20 lines). Before the build, `npm run check:content` lists every published document missing a field the build needs, so the alert names all of them at once. Other failures post no logs, only a note that a developer needs to look. It reads the `SLACK_BOT_TOKEN` repo secret (from `slack_bot_token` in AWS secret `/wusool/prod/toolkit`), and the bot must be a member of the channel. An expired webhook token starts no run, so it sends no alert.
 
 ## Docs
 

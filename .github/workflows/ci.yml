@@ -6,6 +6,11 @@ on:
     branches: [main]
   # Started by the Sanity publish webhook (README, "Content deploys").
   workflow_dispatch:
+    inputs:
+      document:
+        description: Sanity document that started the run (set by the webhook)
+        required: false
+        type: string
 
 # One run per branch or PR. Pushes and publishes queue so deploys land in
 # order, and a burst of publishes collapses into one pending run. A new push
@@ -43,7 +48,7 @@ jobs:
     needs: verify
     runs-on: ubuntu-latest
     outputs:
-      alert: ${{ steps.alert.outputs.text }}
+      details: ${{ steps.details.outputs.text }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -73,18 +78,22 @@ jobs:
           PUBLIC_TOOLS_API: https://tools.wusoolcapital.com
       - run: npm run -s check:dist 2>&1 | tee dist.log
         shell: bash
-      # The failed step is the last one that wrote a log.
-      - id: alert
+      # Only the content checks write for editors. Other failures are for a
+      # developer, so their logs stay in the run.
+      - id: details
         if: failure() && github.event_name == 'workflow_dispatch'
         shell: bash
         run: |
           log=$(for f in dist.log build.log content.log; do [ -f "$f" ] && echo "$f" && break; done)
+          [ "$log" = content.log ] || [ "$log" = dist.log ] || exit 0
+          lines=$(grep -c . "$log")
           eof=$(openssl rand -hex 8)
           {
             echo "text<<$eof"
-            echo "Website deploy failed after a Sanity publish. The change is not live yet."
-            if [ -n "$log" ]; then echo '```'; tail -n 40 "$log"; echo '```'; fi
-            echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo '```'
+            grep . "$log" | head -n 20
+            echo '```'
+            [ "$lines" -gt 20 ] && echo "And $((lines - 20)) more lines in the run."
             echo "$eof"
           } >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
@@ -221,10 +230,25 @@ jobs:
     if: failure() && github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
+      - id: message
+        shell: bash
+        env:
+          DOC: ${{ inputs.document }}
+          DETAILS: ${{ needs.build.outputs.details }}
+        run: |
+          eof=$(openssl rand -hex 8)
+          {
+            echo "text<<$eof"
+            echo "❌ Website deploy failed after a Sanity publish. The change is not live yet."
+            if [ -n "$DOC" ]; then echo "Published: $DOC"; fi
+            if [ -n "$DETAILS" ]; then echo "$DETAILS"; else echo "A developer needs to look at the run."; fi
+            echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo "$eof"
+          } >> "$GITHUB_OUTPUT"
       - uses: slackapi/slack-github-action@v2
         with:
           method: chat.postMessage
           token: ${{ secrets.SLACK_BOT_TOKEN }}
           payload: |
             channel: C0CH5M2C8BE
-            text: ${{ toJSON(needs.build.outputs.alert || format('Website deploy failed after a Sanity publish. The change is not live yet. Run: {0}/{1}/actions/runs/{2}', github.server_url, github.repository, github.run_id)) }}
+            text: ${{ toJSON(steps.message.outputs.text) }}
