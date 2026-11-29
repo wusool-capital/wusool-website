@@ -147,7 +147,10 @@
   --blur: 12px;
   --banner-btn-min: 120px;
   --banner-panel-max: var(--wrap-max);
-  --banner-flow-h: 40px;
+  --banner-flow-h: 44px;
+  --dur-wave: 11s;
+  --wave-opacity: 0.5;
+  --wave-back-opacity: 0.3;
   --strip-h: 48px;
   --close-size: 32px;
   --strip-pad-x: 120px;

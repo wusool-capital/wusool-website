@@ -10,7 +10,14 @@
   role="dialog"
   aria-label="Cookie choices"
 >
-  <span class="flow" aria-hidden="true"></span>
+  <div class="wave" aria-hidden="true">
+    <svg viewBox="0 0 1200 40" preserveAspectRatio="none">
+      <path d="M0 0V16Q150 40 300 16T600 16T900 16T1200 16V0Z"></path>
+    </svg>
+    <svg viewBox="0 0 1200 40" preserveAspectRatio="none">
+      <path d="M0 0V22Q150 6 300 22T600 22T900 22T1200 22V0Z"></path>
+    </svg>
+  </div>
   <div class="inner">
     <p>
       We use cookies and similar tools to see how our site and tools are used,
@@ -55,37 +62,38 @@
     box-shadow: var(--shadow-banner);
     font-size: var(--text-14);
   }
-  /* The announcement bar's flowing glow, along the top edge. It sets the
-     banner apart from the navy hero behind it. Motion stops under
-     prefers-reduced-motion (global.css). */
-  .flow {
+  /* Two layered waves drift along the top edge, in the announcement bar's
+     light blue. They set the banner apart from the navy hero behind it.
+     Each path repeats every half its width, so sliding by half loops
+     without a seam. Motion stops under prefers-reduced-motion (global.css). */
+  .wave {
     position: absolute;
     inset: 0 0 auto;
     z-index: -1;
     height: var(--banner-flow-h);
-    background-image: repeating-linear-gradient(
-      var(--flow-angle),
-      var(--flow) 0%,
-      var(--flow) 7.14%,
-      transparent 14.29%,
-      var(--flow) 21.43%,
-      transparent 28.57%,
-      var(--flow) 35.71%,
-      transparent 42.86%,
-      var(--flow) 50%
-    );
-    background-size: 200% 100%;
+    overflow: hidden;
     filter: saturate(2);
-    mask-image: linear-gradient(to bottom, var(--navy), transparent);
     pointer-events: none;
-    animation: flow var(--dur-flow) var(--ease-linear) infinite;
   }
-  @keyframes flow {
-    from {
-      background-position: 0% 0;
-    }
+  .wave svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 200%;
+    max-width: none;
+    height: 100%;
+    fill: var(--flow);
+    opacity: var(--wave-opacity);
+    animation: wave var(--dur-wave) var(--ease-linear) infinite;
+  }
+  .wave svg + svg {
+    opacity: var(--wave-back-opacity);
+    animation-duration: var(--dur-flow);
+    animation-direction: reverse;
+  }
+  @keyframes wave {
     to {
-      background-position: 100% 0;
+      transform: translateX(-50%);
     }
   }
   /* Visible in the HTML so it paints with the page. A visitor who already
