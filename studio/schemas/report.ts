@@ -1,5 +1,6 @@
 import { defineField, defineType } from "sanity";
 import { silos } from "./options";
+import { SEO_DESCRIPTION, SEO_TITLE, inRange, required } from "./validation";
 
 // Type name and the tools app fields (html, htmlFile, rendered*, freePages,
 // interactive, bannerPinned) kept from the original Sanity project.
@@ -26,7 +27,13 @@ export const report = defineType({
       options: { source: "title" },
       validation: (r) => r.required(),
     }),
-    defineField({ name: "excerpt", type: "text", rows: 3, group: "content" }),
+    defineField({
+      name: "excerpt",
+      type: "text",
+      rows: 3,
+      group: "content",
+      validation: (r) => r.custom(required("Excerpt")),
+    }),
     defineField({
       name: "silo",
       title: "Primary silo",
@@ -94,6 +101,7 @@ export const report = defineType({
       title: "SEO title",
       type: "string",
       group: "seo",
+      validation: (r) => r.custom(inRange("SEO title", SEO_TITLE)),
     }),
     defineField({
       name: "seoDescription",
@@ -101,6 +109,7 @@ export const report = defineType({
       type: "text",
       rows: 2,
       group: "seo",
+      validation: (r) => r.custom(inRange("SEO description", SEO_DESCRIPTION)),
     }),
     defineField({
       name: "ogTitle",
