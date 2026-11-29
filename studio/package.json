@@ -15,7 +15,9 @@
   },
   "devDependencies": {
     "@portabletext/block-tools": "^6.0.6",
+    "@sanity/blueprints": "^0.35.0",
     "@sanity/client": "^8.14.1",
+    "@sanity/functions": "^1.11.1",
     "@types/jsdom": "^30.0.0",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
