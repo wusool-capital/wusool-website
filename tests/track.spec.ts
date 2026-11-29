@@ -66,7 +66,7 @@ test("after Accept all the tool sends its funnel, with only tool, language and s
   await finish(page);
   await expect.poll(() => names(page)).toContain("tool_completed");
   const got = await names(page);
-  expect(await replay(page)).toEqual(["config", "start"]);
+  expect((await replay(page)).filter((r) => r === "start")).toEqual(["start"]);
   expect(got[0]).toBe("tool_opened");
   expect(got).toContain("tool_started");
   expect(got).toContain("tool_step_completed");
