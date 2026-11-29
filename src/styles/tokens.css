@@ -192,6 +192,8 @@
   --select-caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256' fill='%231a1a1a'%3E%3Cpath d='M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z'/%3E%3C/svg%3E");
   --select-caret-size: 16px;
   --shadow-btn: 0 6px 12px -6px rgb(0 5 35 / 0.45);
+  /* On navy a dark shadow vanishes, so buttons there lift with a sky glow. */
+  --shadow-btn-on-navy: 0 6px 16px -6px rgb(198 225 238 / 0.45);
   --shadow-menu: 0 16px 40px rgb(0 5 35 / 0.1);
   --shadow-mock:
     0 2px 4px rgb(0 0 0 / 0.12), 0 16px 32px rgb(0 0 0 / 0.2),

@@ -75,6 +75,11 @@ const external =
       box-shadow: var(--shadow-btn);
       transform: translateY(var(--btn-lift));
     }
+    /* The light and ghost buttons sit on navy panels. */
+    .btn--light:hover,
+    .btn--ghost-dark:hover {
+      box-shadow: var(--shadow-btn-on-navy);
+    }
   }
   /* A click presses it down quickly, on every device. */
   .btn:active {
