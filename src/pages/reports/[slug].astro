@@ -5,6 +5,7 @@ import Base from "../../layouts/Base.astro";
 import Breadcrumbs from "../../components/insights/Breadcrumbs.astro";
 import ArrowLink from "../../components/ArrowLink.astro";
 import Button from "../../components/Button.astro";
+import ReportWarm from "../../components/insights/ReportWarm.astro";
 import {
   allReports,
   cardImage,
@@ -91,6 +92,7 @@ const jsonLd = graph([
   top="page"
   bottom="page"
 >
+  <ReportWarm slot="head" slug={r.slug} />
   <header class="head">
     <div class="wrap split">
       <div>
@@ -174,6 +176,24 @@ const jsonLd = graph([
     <div class="wrap">
       <h2 id="read-title">Read the report</h2>
       <div class="reader">
+        {/* Holds the slot while the report loads. Same picture as the
+            report's first page, so the swap does not show. */}
+        <div class="ghost" aria-hidden="true">
+          {r.preview ? (
+            <img
+              src={`/previews/${r.slug}-1200.webp`}
+              srcset={`/previews/${r.slug}.webp 600w, /previews/${r.slug}-1200.webp 1200w`}
+              sizes="(min-width: 1280px) 1146px, 90vw"
+              alt=""
+              width="1200"
+              height={Math.round(1200 * previewRatio(r.preview.ref))}
+              fetchpriority="low"
+              decoding="async"
+            />
+          ) : (
+            <span class="skeleton" />
+          )}
+        </div>
         <script
           is:inline
           src="https://tools.wusoolcapital.com/embed.js"
@@ -185,6 +205,25 @@ const jsonLd = graph([
     </div>
   </section>
 </Base>
+
+<script>
+  // The ghost goes once the report is at least as tall as it, so the
+  // shell's first small height message does not reveal an empty frame.
+  const reader = document.querySelector<HTMLElement>(".reader");
+  const ghost = reader?.querySelector<HTMLElement>(".ghost");
+  if (reader && ghost) {
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== "https://tools.wusoolcapital.com") return;
+      if (event.source !== reader.querySelector("iframe")?.contentWindow)
+        return;
+      if (event.data?.type !== "wusool:height") return;
+      if (Number(event.data.height) < ghost.offsetHeight) return;
+      reader.classList.add("is-ready");
+      window.removeEventListener("message", onMessage);
+    };
+    window.addEventListener("message", onMessage);
+  }
+</script>
 
 <style>
   .head {
@@ -268,8 +307,41 @@ const jsonLd = graph([
     padding-bottom: var(--section-y);
   }
   .reader {
-    min-height: var(--defer-size);
+    display: grid;
     margin-top: var(--space-6);
+  }
+  /* The ghost and the iframe share one cell, so the report draws over it. */
+  .reader > :global(*) {
+    grid-area: 1 / 1;
+  }
+  .ghost {
+    padding: var(--report-inset-top) var(--report-inset-x) 0;
+    background: var(--report-bg);
+  }
+  .is-ready .ghost {
+    display: none;
+  }
+  .ghost img,
+  .skeleton {
+    display: block;
+    background: var(--sky-soft);
+    width: 100%;
+    height: auto;
+    border-radius: var(--r-report-page);
+    box-shadow: var(--shadow-report-page);
+  }
+  .skeleton {
+    aspect-ratio: var(--report-page-ratio);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .skeleton {
+      animation: pulse var(--dur-bar) var(--ease-linear) infinite alternate;
+    }
+  }
+  @keyframes pulse {
+    to {
+      background: var(--page);
+    }
   }
   .reader :global(iframe) {
     width: 100%;
