@@ -12,7 +12,10 @@
 //
 // Layers are blended one over the next on the banner's navy, and the glow
 // fades out toward the bottom so the text stays clear. X and Y are CSS pixels
-// divided by 300 and 60. Under prefers-reduced-motion it draws one frame.
+// divided by 300 and 60. It moves for the first 12 seconds and then rests, so a
+// banner nobody answers costs nothing. Under prefers-reduced-motion it draws
+// one frame.
+type RGB = [number, number, number];
 interface Layer {
   token: string; // CSS custom property holding the colour
   fx: number;
@@ -56,6 +59,7 @@ const LAYERS: Layer[] = [
   },
 ];
 const SCALE = 4; // CSS pixels per canvas pixel; the glow is soft anyway
+const RUN_MS = 12000; // how long it moves before it rests
 const banner = document.getElementById("site-choices-panel");
 const canvas = banner?.querySelector("canvas");
 const ctx = canvas?.getContext("2d");
@@ -68,7 +72,7 @@ const smoothstep = (lo: number, hi: number, v: number) => {
 if (banner && canvas && ctx) {
   // Reads a token as red, green, blue. Setting fillStyle normalises any CSS
   // colour to "#rrggbb" or "rgba(r, g, b, a)".
-  const rgbOf = (token: string): number[] => {
+  const rgbOf = (token: string): RGB => {
     ctx.fillStyle = getComputedStyle(banner).getPropertyValue(token).trim();
     const c = String(ctx.fillStyle);
     const n = c.startsWith("#")
@@ -81,23 +85,25 @@ if (banner && canvas && ctx) {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let frame = 0;
 
+  let image: ImageData | undefined;
   const draw = (ms: number) => {
     const w = Math.ceil(canvas.clientWidth / SCALE);
     const h = Math.ceil(canvas.clientHeight / SCALE);
     if (!w || !h) return;
-    if (canvas.width !== w || canvas.height !== h) {
+    if (!image || canvas.width !== w || canvas.height !== h) {
       canvas.width = w;
       canvas.height = h;
+      image = ctx.createImageData(w, h);
     }
+    const data = image.data;
     const t = ms / 1000;
-    const image = ctx.createImageData(w, h);
     for (let j = 0; j < h; j++) {
       const Y = (j * SCALE) / 60;
       const fade = (1 - j / h) ** 1.5;
       for (let i = 0; i < w; i++) {
         const X = (i * SCALE) / 300;
-        const px = [...base];
-        LAYERS.forEach((L, n) => {
+        let [r, g, b] = base;
+        for (const [n, L] of LAYERS.entries()) {
           const noise =
             0.5 +
             0.25 *
@@ -110,19 +116,26 @@ if (banner && canvas && ctx) {
                   0.53 * L.fx * X - 0.6 * L.flow * t + L.fy * Y + L.seed,
                 ));
           const a = smoothstep(L.lo, L.hi, noise) ** 3;
-          const c = colours[n] ?? base;
-          for (let k = 0; k < 3; k++)
-            px[k] = (px[k] ?? 0) * (1 - a) + (c[k] ?? 0) * a;
-        });
-        image.data.set([...px, 255 * fade], 4 * (j * w + i));
+          const [cr, cg, cb] = colours[n] ?? base;
+          r = r * (1 - a) + cr * a;
+          g = g * (1 - a) + cg * a;
+          b = b * (1 - a) + cb * a;
+        }
+        const k = 4 * (j * w + i);
+        data[k] = r;
+        data[k + 1] = g;
+        data[k + 2] = b;
+        data[k + 3] = 255 * fade;
       }
     }
     ctx.putImageData(image, 0, 0);
   };
 
+  let began = -1;
   const loop = (ms: number) => {
+    if (began < 0) began = ms;
     draw(ms);
-    frame = requestAnimationFrame(loop);
+    if (ms - began < RUN_MS) frame = requestAnimationFrame(loop);
   };
 
   // Runs only while the banner is on screen; hidden banners cost nothing.
