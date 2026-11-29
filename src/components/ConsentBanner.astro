@@ -10,7 +10,7 @@
   role="dialog"
   aria-label="Cookie choices"
 >
-  <span class="flow" aria-hidden="true"></span>
+  <canvas class="flow" aria-hidden="true"></canvas>
   <div class="inner">
     <p>
       We use cookies and similar tools to see how our site and tools are used,
@@ -36,6 +36,7 @@
 
 <script>
   import "../scripts/consent";
+  import "../scripts/banner-wave";
 </script>
 
 <style>
@@ -55,45 +56,19 @@
     box-shadow: var(--shadow-banner);
     font-size: var(--text-14);
   }
-  /* Ripples travel along the top edge in the announcement bar's light blue,
-     set apart from the navy hero behind. Each layer is a repeating radial
-     gradient whose rings move outward as --wave-phase runs through one
-     period, so the loop has no seam. Two sources cross, which gives the
-     wave interference. Motion stops under prefers-reduced-motion
-     (global.css). */
-  @property --wave-phase {
-    syntax: "<length>";
-    inherits: false;
-    initial-value: 0px;
-  }
+  /* The glow is a sine and a cosine wave, drawn by scripts/banner-wave.ts in
+     the announcement bar's light blue. It sets the banner apart from the navy
+     hero behind it. */
   .flow {
     position: absolute;
     inset: 0 0 auto;
     z-index: -1;
+    width: 100%;
     height: var(--banner-flow-h);
-    background-image:
-      repeating-radial-gradient(
-        circle at 22% 330%,
-        var(--flow) var(--wave-phase),
-        transparent calc(var(--wave-phase) + var(--wave-period) / 2),
-        var(--flow) calc(var(--wave-phase) + var(--wave-period))
-      ),
-      repeating-radial-gradient(
-        circle at 78% 330%,
-        var(--flow) var(--wave-phase),
-        transparent calc(var(--wave-phase) + var(--wave-period) / 2),
-        var(--flow) calc(var(--wave-phase) + var(--wave-period))
-      );
+    color: var(--flow);
     filter: saturate(2);
-    mask-image: linear-gradient(to bottom, var(--navy), transparent);
     opacity: var(--wave-opacity);
     pointer-events: none;
-    animation: wave var(--dur-wave) var(--ease-linear) infinite;
-  }
-  @keyframes wave {
-    to {
-      --wave-phase: var(--wave-period);
-    }
   }
   /* Visible in the HTML so it paints with the page. A visitor who already
      chose gets the "consented" class from the head script in Base.astro. */
