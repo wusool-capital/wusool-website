@@ -145,6 +145,27 @@ p {
   }
 }
 
+/* Every disclosure (FAQ answers, the mobile contents list, tool details, the
+   partner quiz) grows and shrinks quickly, fast at the start and easing to a
+   stop. The clip margin keeps focus rings whole. Browsers without these
+   features open it at once. */
+@supports (interpolate-size: allow-keywords) {
+  details {
+    interpolate-size: allow-keywords;
+  }
+  details::details-content {
+    block-size: 0;
+    overflow: clip;
+    overflow-clip-margin: var(--space-1);
+    transition:
+      block-size var(--dur-open) var(--ease),
+      content-visibility var(--dur-open) allow-discrete;
+  }
+  details[open]::details-content {
+    block-size: auto;
+  }
+}
+
 @keyframes rise {
   from {
     opacity: 0;

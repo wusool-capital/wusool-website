@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 
-// Pages with the motion: every landing page, plus pages that share the hero
-// or the closing panel.
+// Pages with the motion: every landing page, plus pages that share the hero,
+// the closing panel, the card reveals or the disclosures.
 const pages = [
   "/",
   "/sell",
@@ -14,6 +14,10 @@ const pages = [
   "/industries/technology",
   "/partners",
   "/refer",
+  "/insights",
+  "/insights/topic/sell-your-business",
+  "/insights/gcc-padel-report-2026",
+  "/reports",
   "/styleguide",
 ];
 const panels = ".hero .panel, .closing .panel";
@@ -21,27 +25,31 @@ const panels = ".hero .panel, .closing .panel";
 const fullSize = /^(none|1)$/;
 
 // Opacity of each rendered match. Parts that layout hides, such as the hero
-// mocks on phones, are skipped.
+// mocks on phones, are skipped, and so is off-screen content-visibility:
+// auto content, where the browser pauses animations until it is in view.
 const opacities = (page: Page, selector: string) =>
   page
     .locator(selector)
     .evaluateAll((els) =>
       els
-        .filter((e) => e.checkVisibility())
+        .filter((e) => e.checkVisibility({ contentVisibilityAuto: true }))
         .map((e) => getComputedStyle(e).opacity),
     );
 const allShown = async (page: Page, selector: string) =>
   (await opacities(page, selector)).every((o) => o === "1");
 
 // Scrolls down half a screen at a time so every reveal enters the viewport.
+// The end is read after each step, since content-visibility: auto sections
+// grow the page as they render.
 const scrollThrough = (page: Page) =>
   page.evaluate(async () => {
     const end = () => document.documentElement.scrollHeight - innerHeight;
-    for (let y = 0; y < end(); y += innerHeight / 2) {
-      scrollTo(0, y);
+    for (let y = 0; ; y += innerHeight / 2) {
+      // Instant: the site scrolls smoothly, which the next step would cut off.
+      scrollTo({ top: y, behavior: "instant" });
       await new Promise((r) => setTimeout(r, 50));
+      if (y >= end()) break;
     }
-    scrollTo(0, end());
   });
 
 test.describe("with JavaScript off", () => {
@@ -76,6 +84,8 @@ for (const path of pages)
     await page.goto(path);
     await expect(page.locator("h1")).toHaveCSS("opacity", "1");
     await scrollThrough(page);
+    // Every reveal fired, and every one on screen is fully shown.
+    await expect(page.locator(".reveal:visible:not(.in)")).toHaveCount(0);
     await expect.poll(() => allShown(page, ".reveal")).toBe(true);
     await expect(page.locator(".closing .panel")).toHaveCSS("scale", fullSize);
   });
@@ -122,35 +132,46 @@ test("an FAQ answer opens with a short animation", async ({ page }) => {
   await page.goto("/");
   const item = page.locator(".faq details").nth(1);
   await item.scrollIntoViewIfNeeded();
+  // Layout heights over half a second after the click. At least one frame
+  // falls between closed and open when the height animates.
   const h = await item.evaluate(async (d) => {
-    const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-    const height = () => d.getBoundingClientRect().height;
-    const closed = height();
-    const frame = () => new Promise((r) => requestAnimationFrame(r));
-    d.querySelector("summary")?.click();
-    await frame();
-    await frame();
-    const mid = height();
-    await wait(800);
-    return { closed, mid, open: height() };
+    const el = d as HTMLElement;
+    const closed = el.offsetHeight;
+    el.querySelector("summary")?.click();
+    const seen: number[] = [];
+    for (const start = performance.now(); performance.now() - start < 500;) {
+      await new Promise((r) => requestAnimationFrame(r));
+      seen.push(el.offsetHeight);
+    }
+    return { closed, seen, open: el.offsetHeight };
   });
-  expect(h.mid).toBeGreaterThan(h.closed);
-  expect(h.mid).toBeLessThan(h.open);
+  expect(h.open).toBeGreaterThan(h.closed);
+  expect(h.seen.some((x) => x > h.closed && x < h.open)).toBe(true);
 });
 
-test("a button lifts on hover and presses down on click", async ({
-  page,
-  isMobile,
-}) => {
-  test.skip(isMobile, "Touch screens have no hover.");
-  await page.goto("/");
-  const button = page
-    .locator(".btn:visible", { hasText: "Get Started" })
-    .first();
-  await button.hover();
-  await expect(button).toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, -1)");
-  await expect(button).not.toHaveCSS("box-shadow", "none");
-  await page.mouse.down();
-  await expect(button).toHaveCSS("transform", "matrix(0.97, 0, 0, 0.97, 0, 0)");
-  await expect(button).toHaveCSS("box-shadow", "none");
-});
+// One button of each kind: the shared Button, the consent banner, a tool.
+const buttons = [
+  { path: "/", css: ".btn", text: "Get Started" },
+  { path: "/", css: "button", text: "Accept all" },
+  { path: "/deal-readiness-tool", css: ".start", text: "" },
+];
+for (const b of buttons)
+  test(`${b.css} ${b.text} on ${b.path} lifts on hover and presses on click`, async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, "Touch screens have no hover.");
+    await page.goto(b.path);
+    const button = page
+      .locator(`${b.css}:visible`, { hasText: b.text })
+      .first();
+    await button.hover();
+    await expect(button).toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, -1)");
+    await expect(button).not.toHaveCSS("box-shadow", "none");
+    await page.mouse.down();
+    await expect(button).toHaveCSS(
+      "transform",
+      "matrix(0.97, 0, 0, 0.97, 0, 0)",
+    );
+    await expect(button).toHaveCSS("box-shadow", "none");
+  });

@@ -48,9 +48,27 @@
     font-size: var(--text-15);
     font-weight: var(--weight-medium);
     cursor: pointer;
+    transition:
+      transform var(--dur-base) var(--ease),
+      box-shadow var(--dur-base) var(--ease),
+      background var(--dur-base),
+      border-color var(--dur-base);
   }
   .retry:hover {
     background: var(--navy-2);
+  }
+  /* Same feedback as Button: a lift on hover with a mouse, a press on
+     click. */
+  @media (hover: hover) {
+    .retry:hover {
+      box-shadow: var(--shadow-btn);
+      transform: translateY(var(--btn-lift));
+    }
+  }
+  .retry:active {
+    box-shadow: none;
+    transform: scale(var(--press));
+    transition-duration: var(--dur-press);
   }
   .edit {
     padding: 0;

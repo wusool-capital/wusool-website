@@ -108,10 +108,28 @@
     font-size: var(--text-14);
     font-weight: var(--weight-medium);
     cursor: pointer;
+    transition:
+      transform var(--dur-base) var(--ease),
+      box-shadow var(--dur-base) var(--ease),
+      background var(--dur-base),
+      border-color var(--dur-base);
   }
   button:hover {
     border-color: var(--sky-soft);
     background: var(--sky-soft);
+  }
+  /* Same feedback as Button: a lift on hover with a mouse, a press on
+     click. */
+  @media (hover: hover) {
+    button:hover {
+      box-shadow: var(--shadow-btn);
+      transform: translateY(var(--btn-lift));
+    }
+  }
+  button:active {
+    box-shadow: none;
+    transform: scale(var(--press));
+    transition-duration: var(--dur-press);
   }
   /* Phones keep the compact spacing from before the wider desktop panel. */
   @media (max-width: 720px) {

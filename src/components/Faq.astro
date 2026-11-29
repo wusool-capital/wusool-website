@@ -123,23 +123,6 @@ const parts = (item: Item) => {
   details[open] p {
     animation: rise var(--dur-open) var(--ease) both;
   }
-  /* The answer's height grows and shrinks quickly, fast at the start and
-     easing to a stop. Browsers without these features open it at once. */
-  @supports (interpolate-size: allow-keywords) {
-    details {
-      interpolate-size: allow-keywords;
-    }
-    details::details-content {
-      block-size: 0;
-      overflow-y: clip;
-      transition:
-        block-size var(--dur-open) var(--ease),
-        content-visibility var(--dur-open) allow-discrete;
-    }
-    details[open]::details-content {
-      block-size: auto;
-    }
-  }
   @media (max-width: 1080px) {
     .faq {
       grid-template-columns: 1fr;

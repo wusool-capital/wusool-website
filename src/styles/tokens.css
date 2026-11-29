@@ -204,7 +204,7 @@
   --dur: 0.25s;
   --dur-mid: 0.3s;
   --dur-pane: 0.6s;
-  /* An FAQ answer opening or closing. */
+  /* A disclosure (details) opening or closing. */
   --dur-open: 0.3s;
   --dur-slow: 0.8s;
   --dur-rise: 0.9s;

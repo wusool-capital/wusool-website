@@ -141,6 +141,11 @@ const groups = [
     background: var(--navy);
     color: var(--on-navy);
     font-weight: var(--weight-semibold);
+    transition:
+      transform var(--dur-base) var(--ease),
+      box-shadow var(--dur-base) var(--ease),
+      background var(--dur-base),
+      border-color var(--dur-base);
   }
   .quiz[open] .open :global(.icon) {
     transform: scaleY(-1);
@@ -220,9 +225,29 @@ const groups = [
     color: var(--on-navy);
     font-weight: var(--weight-semibold);
     cursor: pointer;
+    transition:
+      transform var(--dur-base) var(--ease),
+      box-shadow var(--dur-base) var(--ease),
+      background var(--dur-base),
+      border-color var(--dur-base);
   }
   .submit:hover {
     background: var(--navy-2);
+  }
+  /* Same feedback as Button: a lift on hover with a mouse, a press on
+     click. */
+  @media (hover: hover) {
+    summary:hover .open,
+    .submit:hover {
+      box-shadow: var(--shadow-btn);
+      transform: translateY(var(--btn-lift));
+    }
+  }
+  summary:active .open,
+  .submit:active {
+    box-shadow: none;
+    transform: scale(var(--press));
+    transition-duration: var(--dur-press);
   }
   .list {
     display: grid;
