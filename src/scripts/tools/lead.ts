@@ -32,8 +32,26 @@ export const cleanDomain = (v: string) =>
     .split(/[/?#]/)[0]
     .toLowerCase();
 
+// PostHog's distinct id, or nothing. embed.js loads PostHog only after Accept
+// all, so the id exists only then. An email-shaped id means the visitor was
+// identified, and that is never sent as an anonymous id.
+function visitorId(): string | undefined {
+  const ph = (
+    window as unknown as {
+      posthog?: { __loaded?: boolean; get_distinct_id?: () => unknown };
+    }
+  ).posthog;
+  try {
+    const id = ph?.__loaded ? ph.get_distinct_id?.() : undefined;
+    return typeof id === "string" && id && !id.includes("@")
+      ? id.slice(0, 128)
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 // Consent is true only after Accept all. UTM tags come from the query string.
-// No visitor id: it comes from PostHog, which this site does not load yet.
 export function analytics() {
   const consent = /(?:^|; )wusool_analytics_consent=all(?:;|$)/.test(
     document.cookie,
@@ -44,7 +62,12 @@ export function analytics() {
     const v = q.get(`utm_${k}`)?.trim().slice(0, 200);
     if (v) utm[k] = v;
   }
-  return Object.keys(utm).length ? { consent, utm } : { consent };
+  const visitor_id = consent ? visitorId() : undefined;
+  return {
+    consent,
+    ...(visitor_id && { visitor_id }),
+    ...(Object.keys(utm).length > 0 && { utm }),
+  };
 }
 
 export async function post<T = unknown>(

@@ -181,6 +181,38 @@ for (const [choice, consent] of [
   });
 }
 
+// The visitor id is PostHog's distinct id. It rides with a lead only after
+// Accept all and only once PostHog has loaded; an email-shaped id never goes.
+for (const [choice, id, expected] of [
+  ["all", "ph-abc", "ph-abc"],
+  ["all", "owner@example.com", undefined],
+  ["cookies", "ph-abc", undefined],
+  ["declined", "ph-abc", undefined],
+] as const) {
+  test(`readiness visitor id "${id}" with the "${choice}" choice`, async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await context.addCookies([
+      { name: "wusool_analytics_consent", value: choice, url: baseURL ?? "" },
+    ]);
+    await page.addInitScript((distinct) => {
+      (window as unknown as { posthog: object }).posthog = {
+        __loaded: true,
+        get_distinct_id: () => distinct,
+      };
+    }, id);
+    const sent = await mockApi(page, {
+      "/readiness/score": () => ({ body: SCORED }),
+    });
+    await page.goto("/deal-readiness-tool");
+    await readiness(page);
+    const block = sent("/readiness/score")[0].body.analytics as Body;
+    expect(block.visitor_id).toBe(expected);
+  });
+}
+
 const METRIC = { label: "x", value: 1, percentile: 50 };
 const BENCH = { run_id: "b1", score: 50, metrics: { a: METRIC } };
 
