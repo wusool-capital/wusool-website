@@ -55,11 +55,22 @@ const {
     cursor: pointer;
     transition:
       transform var(--dur-base) var(--ease),
+      box-shadow var(--dur-base) var(--ease),
       background var(--dur-base),
       border-color var(--dur-base);
   }
+  /* Same feedback as Button: a lift on hover with a mouse, a press on
+     click. */
+  @media (hover: hover) {
+    .btn:hover {
+      box-shadow: var(--shadow-btn);
+      transform: translateY(var(--btn-lift));
+    }
+  }
   .btn:active {
+    box-shadow: none;
     transform: scale(var(--press));
+    transition-duration: var(--dur-press);
   }
   .btn--back:hover {
     border-color: var(--navy);

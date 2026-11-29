@@ -156,10 +156,20 @@
   --nudge: 3px;
   --lift: -3px;
   --menu-shift: -4px;
-  --press: 0.98;
+  --btn-lift: -1px;
+  --press: 0.97;
   --turn-open: 45deg;
   --rise-y: 16px;
-  --reveal-y: 20px;
+  --reveal-y: 32px;
+  --reveal-scale: 0.97;
+  /* Hero mocks enter from lower and smaller than the copy. */
+  --mock-in-y: 48px;
+  --mock-in-scale: 0.94;
+  /* Scroll depth: the hero panel shrinks as it leaves, its mocks drift up,
+     and the closing panel grows as it arrives. */
+  --hero-recede: 0.94;
+  --hero-drift: -72px;
+  --closing-from: 0.94;
 
   /* Radius */
   --r-pill: 999px;
@@ -172,24 +182,44 @@
   --r-item: 8px;
 
   /* Shadow */
-  --shadow: 0 1px 2px rgb(0 5 35 / 0.04), 0 8px 24px rgb(0 5 35 / 0.05);
+  /* Cards at rest touch the page with a 1px contact shadow. Raised cards
+     cast a short shadow below them; the negative spread keeps it under the
+     card, so it never spills onto the cards beside it. */
+  --shadow-rest: 0 1px 2px rgb(0 5 35 / 0.04);
+  --shadow: 0 1px 2px rgb(0 5 35 / 0.06), 0 10px 20px -10px rgb(0 5 35 / 0.18);
+  /* Select caret: Phosphor caret-down. Its fill repeats --ink; keep them in
+     step. */
+  --select-caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256' fill='%231a1a1a'%3E%3Cpath d='M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z'/%3E%3C/svg%3E");
+  --select-caret-size: 16px;
+  --shadow-btn: 0 6px 12px -6px rgb(0 5 35 / 0.45);
+  /* On navy a dark shadow vanishes, so buttons there lift with a sky glow. */
+  --shadow-btn-on-navy: 0 6px 16px -6px rgb(198 225 238 / 0.45);
   --shadow-menu: 0 16px 40px rgb(0 5 35 / 0.1);
-  --shadow-mock: 0 30px 60px rgb(0 0 0 / 0.25);
+  --shadow-mock:
+    0 2px 4px rgb(0 0 0 / 0.12), 0 16px 32px rgb(0 0 0 / 0.2),
+    0 40px 80px rgb(0 0 0 / 0.3);
   --shadow-banner: 0 -4px 24px rgb(0 5 35 / 0.08);
   --scrim: rgb(0 5 35 / 0.2);
 
   /* Motion */
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-linear: linear;
+  --dur-press: 0.1s;
   --dur-fast: 0.18s;
   --dur-base: 0.2s;
   --dur: 0.25s;
   --dur-mid: 0.3s;
   --dur-pane: 0.6s;
+  /* A disclosure (details) opening or closing. */
+  --dur-open: 0.3s;
   --dur-slow: 0.8s;
   --dur-rise: 0.9s;
+  --dur-settle: 1.1s;
+  --dur-mock-in: 1.2s;
   --dur-bar: 1.4s;
   --delay-step: 0.15s;
+  /* Gap between siblings settling in, e.g. cards in a row. */
+  --delay-stagger: 0.09s;
   --delay-bar: 0.5s;
   --tab-interval: 6s;
   --dur-flow: 20s;

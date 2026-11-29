@@ -98,7 +98,7 @@ const parts = (item: Item) => {
     border: 1px solid var(--line);
     border-radius: var(--r-pill);
     transition:
-      transform var(--dur-mid) var(--ease),
+      transform var(--dur-open) var(--ease),
       background var(--dur-base);
   }
   details[open] summary > :global(.icon) {
@@ -119,6 +119,9 @@ const parts = (item: Item) => {
     max-width: var(--measure-body);
     padding: 0 var(--space-12) var(--space-6) 0;
     color: var(--muted);
+  }
+  details[open] p {
+    animation: rise var(--dur-open) var(--ease) both;
   }
   @media (max-width: 1080px) {
     .faq {

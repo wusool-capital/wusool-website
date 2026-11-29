@@ -110,6 +110,13 @@ const common = {
     color: var(--ink);
     font-size: var(--text-base);
   }
+  /* The select draws a Phosphor caret, inset as far as its text. */
+  select {
+    padding-right: calc(var(--space-3) * 2 + var(--select-caret-size));
+    appearance: none;
+    background: var(--surface) var(--select-caret) no-repeat right
+      var(--space-3) center / var(--select-caret-size);
+  }
   textarea {
     resize: vertical;
   }

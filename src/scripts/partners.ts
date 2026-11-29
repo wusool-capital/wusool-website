@@ -83,6 +83,8 @@ if (quiz) {
       ...matches.map(({ c }) => {
         const copy = c.cloneNode(true) as HTMLElement;
         copy.hidden = false;
+        // The card may not have scrolled into view yet; show the copy now.
+        copy.classList.add("in");
         return copy;
       }),
     );

@@ -27,8 +27,9 @@ const {
 } = Astro.props;
 ---
 
+{/* The eager card can be the page's LCP image, so it never waits on the reveal. */}
 <a
-  class:list={["card", `card--${size}`]}
+  class:list={["card", `card--${size}`, !eager && "reveal"]}
   href={href}
   data-topic={topic}
   data-format={format}
@@ -63,6 +64,7 @@ const {
     border: 1px solid var(--line);
     border-radius: var(--r-card);
     background: var(--surface);
+    box-shadow: var(--shadow-rest);
     transition:
       border-color var(--dur-base),
       transform var(--dur-mid) var(--ease),

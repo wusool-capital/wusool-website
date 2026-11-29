@@ -79,13 +79,24 @@ import NotSellingYet from "./NotSellingYet.astro";
     cursor: pointer;
     transition:
       transform var(--dur-base) var(--ease),
+      box-shadow var(--dur-base) var(--ease),
       background var(--dur-base);
   }
   .bm :global(.act:hover) {
     background: var(--hover-tint);
   }
-  .bm :global(.act:active) {
+  /* Same feedback as Button: a lift on hover with a mouse, a press on
+     click. */
+  @media (hover: hover) {
+    .bm :global(.act:not(:disabled):hover) {
+      box-shadow: var(--shadow-btn);
+      transform: translateY(var(--btn-lift));
+    }
+  }
+  .bm :global(.act:not(:disabled):active) {
+    box-shadow: none;
     transform: scale(var(--press));
+    transition-duration: var(--dur-press);
   }
   .bm :global(.act--primary) {
     border-color: var(--navy);

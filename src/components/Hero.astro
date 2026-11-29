@@ -110,9 +110,11 @@ const ctas = Astro.slots.has("ctas")
     display: grid;
     gap: var(--space-3-5);
   }
-  .appear,
-  .visual > :global(*) {
+  .appear {
     animation: rise var(--dur-rise) var(--ease) both;
+  }
+  .visual > :global(*) {
+    animation: mock-in var(--dur-mock-in) var(--ease) both;
   }
   .d2,
   .visual > :global(:first-child) {
@@ -124,6 +126,37 @@ const ctas = Astro.slots.has("ctas")
   .d4,
   .visual > :global(:nth-child(2)) {
     animation-delay: calc(var(--delay-step) * 3);
+  }
+  @keyframes mock-in {
+    from {
+      opacity: 0;
+      transform: translateY(var(--mock-in-y)) scale(var(--mock-in-scale));
+    }
+  }
+  /* Depth on scroll: as the panel leaves it shrinks, and its mocks drift up
+     faster than the copy. */
+  @supports (animation-timeline: view()) {
+    .panel {
+      view-timeline: --hero;
+      animation: hero-recede var(--ease-linear) both;
+      animation-timeline: --hero;
+      animation-range: exit;
+    }
+    .visual {
+      animation: hero-drift var(--ease-linear) both;
+      animation-timeline: --hero;
+      animation-range: exit;
+    }
+  }
+  @keyframes hero-recede {
+    to {
+      scale: var(--hero-recede);
+    }
+  }
+  @keyframes hero-drift {
+    to {
+      translate: 0 var(--hero-drift);
+    }
   }
   @media (max-width: 1080px) {
     .panel {

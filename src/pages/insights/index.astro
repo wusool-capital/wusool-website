@@ -357,6 +357,17 @@ const jsonLd = graph([
     border: 1px solid var(--line);
     border-radius: var(--r-card);
     background: var(--surface);
+    box-shadow: var(--shadow-rest);
+    transition:
+      border-color var(--dur-base),
+      transform var(--dur-mid) var(--ease),
+      box-shadow var(--dur-mid);
+  }
+  /* Same hover as every clickable card: lift, shadow, sky border. */
+  .results :global(a:hover) {
+    border-color: var(--sky);
+    box-shadow: var(--shadow);
+    transform: translateY(var(--lift));
   }
   .results :global(strong) {
     display: block;

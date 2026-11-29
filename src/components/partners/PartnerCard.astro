@@ -14,7 +14,7 @@ const href = refUrl(p.url);
 ---
 
 <li
-  class="card"
+  class="card reveal"
   data-partner
   data-category={p.category}
   data-sizes={(p.sizes ?? []).join(" ")}
@@ -70,6 +70,7 @@ const href = refUrl(p.url);
     border: 1px solid var(--line);
     border-radius: var(--r-card);
     background: var(--surface);
+    box-shadow: var(--shadow-rest);
   }
   .card[hidden] {
     display: none;
