@@ -81,6 +81,7 @@ const ogImage = og.image ?? defaultOgImage;
       name="google-site-verification"
       content="4Ypgg9qt_cisqft7Q6uWebm3SLH6eQQ87rUlCILJPFc"
     />
+    <slot name="head" />
   </head>
   <body data-top={top} data-bottom={bottom}>
     <slot name="announce" />
@@ -112,6 +113,7 @@ const ogImage = og.image ?? defaultOgImage;
       import "../scripts/site-track";
     </script>
     <script>
+      import "../scripts/form-warm";
       // Scroll reveal: add .in once an element enters the viewport.
       const io = new IntersectionObserver(
         (entries) =>

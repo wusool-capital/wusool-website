@@ -106,6 +106,15 @@ The projection passes the published document to the run as the `document` input,
 
 When a publish run fails, the `notify-failure` job posts to Slack channel `C0CH5M2C8BE` as the wusool-toolkit bot: the published document, the run link and, when a content check failed, its output (up to 20 lines). Before the build, `npm run check:content` lists every published document missing a field the build needs, so the alert names all of them at once. Other failures post no logs, only a note that a developer needs to look. It reads the `SLACK_BOT_TOKEN` repo secret (from `slack_bot_token` in AWS secret `/wusool/prod/toolkit`), and the bot must be a member of the channel. An expired webhook token starts no run, so it sends no alert.
 
+## One pin at a time
+
+Publishing an insight with "Pin to top of /insights" ticked, or a report with "Pin to banner" ticked, unticks every other one, drafts included. The newest publish wins: publishing a small edit to an older ticked item makes it the pin again. This is the Sanity Function `unpin-others` (`studio/sanity.blueprint.ts`, `studio/functions/unpin-others`). It runs for every write path, and Sanity gives it its own token, so there is no secret to store.
+
+- Deploy once by an organisation admin: `cd studio && npx sanity blueprints deploy`. Redeploy after any change to the Function.
+- Each insight or report it unticks starts one more CI deploy through the webhook above. The runs queue.
+- Test: `cd studio && node --test functions/unpin-others/index.test.ts`.
+- Ticks made before the deploy are not cleaned up. Untick the extras by hand.
+
 ## Docs
 
 - `PRD.md`: the full product spec. Read it before building a feature.
