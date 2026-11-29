@@ -6,6 +6,7 @@ import favicon from "../assets/logo/favicon.svg?url";
 import Nav from "../components/Nav.astro";
 import ClosingFooter from "../components/ClosingFooter.astro";
 import ConsentBanner from "../components/ConsentBanner.astro";
+import FormWarm from "../components/FormWarm.astro";
 import { CONSENT_GATE } from "../lib/consent-gate";
 import type { Props as CtaProps } from "../components/CtaBand.astro";
 import { defaultOgImage } from "../data/site";
@@ -93,6 +94,7 @@ const ogImage = og.image ?? defaultOgImage;
     </main>
     <ClosingFooter cta={closing} />
     <ConsentBanner />
+    <FormWarm />
     <script
       is:inline
       src="https://tools.wusoolcapital.com/embed.js"
