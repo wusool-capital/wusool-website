@@ -6,8 +6,11 @@ import { completeTool } from "./helpers";
 // the event shape, not PostHog.
 
 type Call = [string, Record<string, string>];
+// The lead bodies the page posted, to compare their submission id with the events'.
+const posted: { submission_id?: string }[] = [];
 
 async function setup(page: Page, choice?: string, baseURL = "") {
+  posted.length = 0;
   if (choice)
     await page
       .context()
@@ -33,13 +36,16 @@ async function setup(page: Page, choice?: string, baseURL = "") {
   // The lead call succeeds; the body is not rendered, so the tool shows its error panel.
   await page.route(
     (u) => u.hostname !== "localhost" && u.pathname === "/readiness/score",
-    (route) =>
-      route.fulfill({
+    (route) => {
+      if (route.request().method() === "POST")
+        posted.push(route.request().postDataJSON());
+      return route.fulfill({
         status: 200,
         headers: { "access-control-allow-origin": "*" },
         contentType: "application/json",
         body: "{}",
-      }),
+      });
+    },
   );
 }
 
@@ -75,10 +81,18 @@ test("after Accept all the tool sends its funnel, with only tool, language and s
     .filter((c) => c[0] === "tool_step_completed")
     .map((c) => c[1].step);
   expect(steps).toEqual([1, 2, 3, 4, 5].map((n) => `section-${n}`));
+  // Every event carries the id of the lead that was posted, so a funnel joins to its lead.
+  expect(posted).toHaveLength(1);
+  const id = posted[0].submission_id;
+  expect(id).toMatch(/^[0-9a-f-]{36}$/);
+  for (const [, props] of await calls(page))
+    expect(props.submission_id).toBe(id);
   expect(got.filter((n) => n === "tool_completed")).toHaveLength(1);
   for (const [, props] of await calls(page)) {
     expect(
-      Object.keys(props).every((k) => ["tool", "language", "step"].includes(k)),
+      Object.keys(props).every((k) =>
+        ["tool", "language", "step", "submission_id"].includes(k),
+      ),
     ).toBe(true);
     expect(props.tool).toBe("readiness");
   }

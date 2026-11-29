@@ -36,6 +36,18 @@ let abandoned = false;
 let lastStep: string | undefined;
 const seen = new Set<string>();
 
+// The id of the submission in progress, sent with every event as the old tools
+// did, so a funnel can be joined to its lead. The first id a tool asks for is
+// this page load's own, so events sent before the lead already carry it. A
+// later one (edited answers, a new run) replaces it.
+let submission: string = crypto.randomUUID();
+let claimed = false;
+export const newId = (): string => {
+  if (claimed) submission = crypto.randomUUID();
+  claimed = true;
+  return submission;
+};
+
 // Analytics must never break a tool, so a failing PostHog call is swallowed.
 function flush() {
   try {
@@ -86,6 +98,7 @@ function track(name: string, step?: string, options?: object) {
   const props: Record<string, string> = {
     tool,
     language: navigator.language.slice(0, 2).toLowerCase(),
+    submission_id: submission,
   };
   if (step) props.step = step.slice(0, 100);
   if (queue.length < QUEUE_MAX) queue.push([name, props, options]);
