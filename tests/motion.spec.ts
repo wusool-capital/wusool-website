@@ -226,6 +226,11 @@ test("partner quiz matches show, even before their cards scroll into view", asyn
       : 'input[name="location"]',
   );
   await choose('input[name="horizon"]');
+  // As for a visitor who has not scrolled to the directory yet: its cards
+  // have not revealed.
+  await page
+    .locator("[data-directory] [data-partner]")
+    .evaluateAll((cards) => cards.forEach((c) => c.classList.remove("in")));
   await page.locator('[data-quiz] button[type="submit"]').click();
   const matches = page.locator("[data-quiz-list] [data-partner]");
   await expect(matches).not.toHaveCount(0);
