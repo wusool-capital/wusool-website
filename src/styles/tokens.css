@@ -146,7 +146,7 @@
   --chip-pad: 3px 10px;
   --blur: 12px;
   --banner-btn-min: 120px;
-  --banner-panel-max: 960px;
+  --banner-panel-max: var(--wrap-max);
   --strip-h: 48px;
   --close-size: 32px;
   --strip-pad-x: 120px;

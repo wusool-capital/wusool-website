@@ -13,7 +13,7 @@ const w = window as unknown as {
 const NAME = "wusool_analytics_consent";
 const VERSION = "2026-10";
 const CLARITY_ID = "vngmb7f75n";
-const banner = document.getElementById("cookie-banner") as HTMLElement;
+const banner = document.getElementById("site-choices-panel") as HTMLElement;
 
 const get = () =>
   (document.cookie.match(new RegExp(`(?:^|; )${NAME}=([^;]+)`)) ?? [])[1] ?? "";
