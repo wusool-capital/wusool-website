@@ -1,5 +1,7 @@
 // Partners page: category filters, the quiz and copy-code buttons. Matching
 // runs on the cards already in the page; nothing is sent anywhere.
+import { siteEvent } from "./site-track";
+
 const $$ = <T extends Element>(s: string, r: ParentNode = document) => [
   ...r.querySelectorAll<T>(s),
 ];
@@ -66,6 +68,7 @@ if (quiz) {
       return;
     }
     error.hidden = true;
+    siteEvent("form_submitted", { form: "partner_quiz" });
     const matches = cards
       .filter((c) => needs.includes(c.dataset.category ?? ""))
       .map((c, i) => ({
