@@ -16,6 +16,7 @@ import {
   type Mode,
 } from "../../lib/tools/benchmark";
 import { ApiError, FAIL_TEXT, analytics, newId, post } from "./lead";
+import { step } from "./track";
 
 const root = document.getElementById("bm");
 if (root) init(root);
@@ -94,6 +95,7 @@ function init(root: HTMLElement) {
 
   const go = (n: number) => {
     steps.forEach((s, i) => (s.hidden = i !== n - 1));
+    if (n > 1) step(`step_${n - 1}`);
     root.scrollIntoView();
     steps[n - 1]
       .querySelector<HTMLElement>("[tabindex='-1']")

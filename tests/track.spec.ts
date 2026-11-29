@@ -1,0 +1,98 @@
+import { test, expect, type Page } from "@playwright/test";
+import { completeTool } from "./helpers";
+
+// Funnel events from the readiness tool. embed.js loads PostHog in production;
+// here a stub records what the page sends, so this checks consent gating and
+// the event shape, not PostHog.
+
+type Call = [string, Record<string, string>];
+
+async function setup(page: Page, choice?: string, baseURL = "") {
+  if (choice)
+    await page
+      .context()
+      .addCookies([
+        { name: "wusool_analytics_consent", value: choice, url: baseURL },
+      ]);
+  await page.addInitScript(() => {
+    const w = window as unknown as { posthog: object; calls: Call[] };
+    w.calls = [];
+    w.posthog = {
+      __loaded: true,
+      capture: (n: string, p: Record<string, string>) => w.calls.push([n, p]),
+    };
+  });
+  // The lead call succeeds; the body is not rendered, so the tool shows its error panel.
+  await page.route(
+    (u) => u.hostname !== "localhost" && u.pathname === "/readiness/score",
+    (route) =>
+      route.fulfill({
+        status: 200,
+        headers: { "access-control-allow-origin": "*" },
+        contentType: "application/json",
+        body: "{}",
+      }),
+  );
+}
+
+const calls = (page: Page) =>
+  page.evaluate(() => (window as unknown as { calls: Call[] }).calls);
+const names = async (page: Page) => (await calls(page)).map((c) => c[0]);
+
+const finish = (page: Page) =>
+  completeTool(
+    page,
+    "[data-readiness]",
+    '[data-go="1"]:visible, .btn--next:visible',
+    "[data-results], [data-failed]",
+  );
+
+test("after Accept all the tool sends its funnel, with only tool, language and step", async ({
+  page,
+  baseURL,
+}) => {
+  await setup(page, "all", baseURL);
+  await page.goto("/deal-readiness-tool");
+  await finish(page);
+  await expect.poll(() => names(page)).toContain("tool_completed");
+  const got = await names(page);
+  expect(got[0]).toBe("tool_opened");
+  expect(got).toContain("tool_started");
+  expect(got).toContain("tool_step_completed");
+  expect(got.filter((n) => n === "tool_completed")).toHaveLength(1);
+  for (const [, props] of await calls(page)) {
+    expect(
+      Object.keys(props).every((k) => ["tool", "language", "step"].includes(k)),
+    ).toBe(true);
+    expect(props.tool).toBe("readiness");
+  }
+});
+
+for (const choice of ["declined", "cookies"]) {
+  test(`"${choice}" sends no events`, async ({ page, baseURL }) => {
+    await setup(page, choice, baseURL);
+    await page.goto("/deal-readiness-tool");
+    await finish(page);
+    expect(await calls(page)).toEqual([]);
+  });
+}
+
+test("a first-time visitor's events wait for the banner: sent on Accept all", async ({
+  page,
+}) => {
+  await setup(page);
+  await page.goto("/deal-readiness-tool");
+  expect(await calls(page)).toEqual([]);
+  await page.locator('[data-consent="all"]').click();
+  await expect.poll(() => names(page)).toContain("tool_opened");
+});
+
+test("a first-time visitor's events are dropped on Decline", async ({
+  page,
+}) => {
+  await setup(page);
+  await page.goto("/deal-readiness-tool");
+  await page.locator('[data-consent="declined"]').click();
+  await finish(page);
+  expect(await calls(page)).toEqual([]);
+});

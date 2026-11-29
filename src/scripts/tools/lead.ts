@@ -1,3 +1,5 @@
+import { completed } from "./track";
+
 // Shared by the three tools: one JSON POST to the tools API, the analytics
 // block that rides with a lead, and the messages for each way a call fails.
 // Dev builds fall back to the dev backend. A production build without
@@ -5,6 +7,9 @@
 const API: string | undefined =
   import.meta.env.PUBLIC_TOOLS_API ??
   (import.meta.env.DEV ? "https://63-184-6-136.sslip.io" : undefined);
+
+// The calls that save a lead. A successful one completes the tool.
+const LEAD_PATHS = ["/benchmark", "/readiness/score", "/submit-lead"];
 
 export type Fail = "invalid" | "busy" | "conflict" | "server" | "network";
 export class ApiError extends Error {
@@ -97,5 +102,6 @@ export async function post<T = unknown>(
             ? "server"
             : "invalid",
     );
+  if (LEAD_PATHS.includes(path)) completed();
   return r.json() as Promise<T>;
 }
