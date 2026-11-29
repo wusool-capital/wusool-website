@@ -1,6 +1,7 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
 import { faqList } from "./objects";
 import { contentTypes, silos } from "./options";
+import { SEO_DESCRIPTION, SEO_TITLE, inRange, required } from "./validation";
 
 // Type name and existing fields kept from the original Sanity project
 // (title, slug, contentType, silo, h1, seo fields, htmlFile, bodyFormat,
@@ -80,12 +81,19 @@ export const insights = defineType({
       group: "content",
       fields: [{ name: "alt", type: "string" }],
     }),
-    defineField({ name: "h1", title: "H1", type: "string", group: "seo" }),
+    defineField({
+      name: "h1",
+      title: "H1",
+      type: "string",
+      group: "seo",
+      validation: (r) => r.custom(required("H1")),
+    }),
     defineField({
       name: "seoTitle",
       title: "SEO title",
       type: "string",
       group: "seo",
+      validation: (r) => r.custom(inRange("SEO title", SEO_TITLE)),
     }),
     defineField({
       name: "seoDescription",
@@ -93,6 +101,7 @@ export const insights = defineType({
       type: "text",
       rows: 2,
       group: "seo",
+      validation: (r) => r.custom(inRange("SEO description", SEO_DESCRIPTION)),
     }),
     defineField({
       name: "ogTitle",

@@ -1,5 +1,11 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
 
+import { SEO_DESCRIPTION, SEO_TITLE, inRange } from "./validation";
+
+// The build needs a title and description on pages and legal pages. The
+// site settings reuse this object for defaults, so they stay optional.
+const isSeoRequired = (type?: string) => type === "page" || type === "legal";
+
 // SEO fields shared by every page type.
 export const seo = defineType({
   name: "seo",
@@ -9,13 +15,15 @@ export const seo = defineType({
     defineField({
       name: "title",
       type: "string",
-      validation: (r) => r.max(60),
+      validation: (r) =>
+        r.custom(inRange("SEO title", SEO_TITLE, isSeoRequired)),
     }),
     defineField({
       name: "description",
       type: "text",
       rows: 2,
-      validation: (r) => r.max(160),
+      validation: (r) =>
+        r.custom(inRange("SEO description", SEO_DESCRIPTION, isSeoRequired)),
     }),
     defineField({
       name: "canonical",

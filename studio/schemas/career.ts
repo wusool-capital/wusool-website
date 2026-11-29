@@ -1,4 +1,5 @@
 import { defineField, defineType } from "sanity";
+import { SEO_DESCRIPTION, SEO_TITLE, inRange } from "./validation";
 
 export const career = defineType({
   name: "career",
@@ -38,7 +39,16 @@ export const career = defineType({
     defineField({ name: "shortDescription", type: "text", rows: 3 }),
     defineField({ name: "responsibilities", type: "richText" }),
     defineField({ name: "requirements", type: "richText" }),
-    defineField({ name: "metaTitle", type: "string" }),
-    defineField({ name: "metaDescription", type: "text", rows: 2 }),
+    defineField({
+      name: "metaTitle",
+      type: "string",
+      validation: (r) => r.custom(inRange("Meta title", SEO_TITLE)),
+    }),
+    defineField({
+      name: "metaDescription",
+      type: "text",
+      rows: 2,
+      validation: (r) => r.custom(inRange("Meta description", SEO_DESCRIPTION)),
+    }),
   ],
 });

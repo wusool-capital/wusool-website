@@ -1,5 +1,6 @@
 import { defineField, defineType } from "sanity";
 import { faqList } from "./objects";
+import { SEO_DESCRIPTION, SEO_TITLE, inRange, required } from "./validation";
 
 export const industry = defineType({
   name: "industry",
@@ -16,7 +17,11 @@ export const industry = defineType({
       options: { source: "name" },
       validation: (r) => r.required(),
     }),
-    defineField({ name: "heroHeadline", type: "string" }),
+    defineField({
+      name: "heroHeadline",
+      type: "string",
+      validation: (r) => r.custom(required("Hero headline")),
+    }),
     defineField({ name: "heroSubtext", type: "text", rows: 2 }),
     defineField({ name: "sectorOverview", type: "richText" }),
     defineField({
@@ -45,12 +50,15 @@ export const industry = defineType({
       name: "seoMetaTitle",
       title: "SEO meta title",
       type: "string",
+      validation: (r) => r.custom(inRange("SEO meta title", SEO_TITLE)),
     }),
     defineField({
       name: "seoMetaDescription",
       title: "SEO meta description",
       type: "text",
       rows: 2,
+      validation: (r) =>
+        r.custom(inRange("SEO meta description", SEO_DESCRIPTION)),
     }),
     defineField({ name: "sortOrder", type: "number" }),
   ],
