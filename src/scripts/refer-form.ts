@@ -1,5 +1,7 @@
 // Referral partner modal: opens from [data-form="refer"], validates in the
 // browser and shows a thank-you. Nothing is sent yet.
+import { siteEvent } from "./site-track";
+
 const dialog = document.querySelector<HTMLDialogElement>("#refer-dialog");
 const form = document.querySelector<HTMLFormElement>("#refer-form");
 const thanks = document.querySelector<HTMLElement>("#refer-thanks");
@@ -43,6 +45,7 @@ if (dialog && form && thanks && owner && ownerWrap && source) {
     e.preventDefault();
     if (!form.reportValidity()) return;
     form.hidden = true;
+    siteEvent("form_submitted", { form: "refer" });
     thanks.hidden = false;
     thanks.querySelector<HTMLElement>("h2")?.focus();
   });

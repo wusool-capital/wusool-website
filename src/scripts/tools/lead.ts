@@ -1,3 +1,5 @@
+import { completed } from "./track";
+
 // Shared by the three tools: one JSON POST to the tools API, the analytics
 // block that rides with a lead, and the messages for each way a call fails.
 // Dev builds fall back to the dev backend. A production build without
@@ -5,6 +7,9 @@
 const API: string | undefined =
   import.meta.env.PUBLIC_TOOLS_API ??
   (import.meta.env.DEV ? "https://63-184-6-136.sslip.io" : undefined);
+
+// The calls that save a lead. A successful one completes the tool.
+const LEAD_PATHS = ["/benchmark", "/readiness/score", "/submit-lead"];
 
 export type Fail = "invalid" | "busy" | "conflict" | "server" | "network";
 export class ApiError extends Error {
@@ -32,8 +37,26 @@ export const cleanDomain = (v: string) =>
     .split(/[/?#]/)[0]
     .toLowerCase();
 
+// PostHog's distinct id, or nothing. embed.js loads PostHog only after Accept
+// all, so the id exists only then. An email-shaped id means the visitor was
+// identified, and that is never sent as an anonymous id.
+function visitorId(): string | undefined {
+  const ph = (
+    window as unknown as {
+      posthog?: { __loaded?: boolean; get_distinct_id?: () => unknown };
+    }
+  ).posthog;
+  try {
+    const id = ph?.__loaded ? ph.get_distinct_id?.() : undefined;
+    return typeof id === "string" && id && !id.includes("@")
+      ? id.slice(0, 128)
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 // Consent is true only after Accept all. UTM tags come from the query string.
-// No visitor id: it comes from PostHog, which this site does not load yet.
 export function analytics() {
   const consent = /(?:^|; )wusool_analytics_consent=all(?:;|$)/.test(
     document.cookie,
@@ -44,7 +67,12 @@ export function analytics() {
     const v = q.get(`utm_${k}`)?.trim().slice(0, 200);
     if (v) utm[k] = v;
   }
-  return Object.keys(utm).length ? { consent, utm } : { consent };
+  const visitor_id = consent ? visitorId() : undefined;
+  return {
+    consent,
+    ...(visitor_id && { visitor_id }),
+    ...(Object.keys(utm).length > 0 && { utm }),
+  };
 }
 
 export async function post<T = unknown>(
@@ -74,5 +102,6 @@ export async function post<T = unknown>(
             ? "server"
             : "invalid",
     );
+  if (LEAD_PATHS.includes(path)) completed();
   return r.json() as Promise<T>;
 }
