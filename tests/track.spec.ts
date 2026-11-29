@@ -70,6 +70,11 @@ test("after Accept all the tool sends its funnel, with only tool, language and s
   expect(got[0]).toBe("tool_opened");
   expect(got).toContain("tool_started");
   expect(got).toContain("tool_step_completed");
+  // The names the old readiness tool sent: section-1 to section-5, none for the intro.
+  const steps = (await calls(page))
+    .filter((c) => c[0] === "tool_step_completed")
+    .map((c) => c[1].step);
+  expect(steps).toEqual([1, 2, 3, 4, 5].map((n) => `section-${n}`));
   expect(got.filter((n) => n === "tool_completed")).toHaveLength(1);
   for (const [, props] of await calls(page)) {
     expect(

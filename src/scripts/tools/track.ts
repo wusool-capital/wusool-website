@@ -18,6 +18,8 @@ const TOOLS: Record<string, string> = {
   "/valuation-tool": "valuation",
 };
 const tool = TOOLS[location.pathname.replace(/\/+$/, "")];
+// Each native tool's own container: a click elsewhere on the page is not a start.
+const TOOL_ROOT = "[data-readiness],#bm,[data-valuation]";
 const QUEUE_MAX = 50;
 const WAIT_MS = 15000;
 
@@ -121,13 +123,10 @@ if (tool) {
     document.addEventListener(
       type,
       (e) => {
-        if (
-          started ||
-          !(e.target as Element).closest?.(
-            "main input,main select,main textarea,main button,main label",
-          )
-        )
-          return;
+        const el = (e.target as Element).closest?.(
+          "input,select,textarea,button,label",
+        );
+        if (started || !el?.closest(TOOL_ROOT)) return;
         started = true;
         track("tool_started");
       },
