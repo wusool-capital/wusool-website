@@ -37,8 +37,15 @@ test("reader holds the cover until the report is tall enough", async ({
 
   release();
   const iframe = reader.locator("iframe");
-  await expect(iframe).toHaveCSS("height", "120px");
+  await expect(iframe).toHaveAttribute("style", /height: 120px/);
   await expect(ghost).toBeVisible();
+  // The frame spans the cover, so it is on screen whenever the cover is.
+  // Chrome pauses offscreen cross-origin frames and they stop reporting.
+  const [frameBox, ghostBox] = await Promise.all([
+    iframe.boundingBox(),
+    ghost.boundingBox(),
+  ]);
+  expect(frameBox?.height).toBeGreaterThanOrEqual(ghostBox?.height ?? Infinity);
 
   const frame = page.frames().find((f) => f.url().includes("/report/"));
   if (!frame) throw new Error("report iframe missing");
