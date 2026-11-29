@@ -65,11 +65,22 @@ const external =
     cursor: pointer;
     transition:
       transform var(--dur-base) var(--ease),
+      box-shadow var(--dur-base) var(--ease),
       background var(--dur-base),
       border-color var(--dur-base);
   }
+  /* With a mouse, the button lifts on hover and casts a short shadow. */
+  @media (hover: hover) {
+    .btn:hover {
+      box-shadow: var(--shadow-btn);
+      transform: translateY(var(--btn-lift));
+    }
+  }
+  /* A click presses it down quickly, on every device. */
   .btn:active {
+    box-shadow: none;
     transform: scale(var(--press));
+    transition-duration: var(--dur-press);
   }
   .btn :global(.icon) {
     transition: transform var(--dur) var(--ease);

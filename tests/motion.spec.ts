@@ -137,3 +137,20 @@ test("an FAQ answer opens with a short animation", async ({ page }) => {
   expect(h.mid).toBeGreaterThan(h.closed);
   expect(h.mid).toBeLessThan(h.open);
 });
+
+test("a button lifts on hover and presses down on click", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "Touch screens have no hover.");
+  await page.goto("/");
+  const button = page
+    .locator(".btn:visible", { hasText: "Get Started" })
+    .first();
+  await button.hover();
+  await expect(button).toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, -1)");
+  await expect(button).not.toHaveCSS("box-shadow", "none");
+  await page.mouse.down();
+  await expect(button).toHaveCSS("transform", "matrix(0.97, 0, 0, 0.97, 0, 0)");
+  await expect(button).toHaveCSS("box-shadow", "none");
+});

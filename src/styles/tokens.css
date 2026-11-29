@@ -156,7 +156,8 @@
   --nudge: 3px;
   --lift: -3px;
   --menu-shift: -4px;
-  --press: 0.98;
+  --btn-lift: -1px;
+  --press: 0.97;
   --turn-open: 45deg;
   --rise-y: 16px;
   --reveal-y: 32px;
@@ -186,6 +187,7 @@
      card, so it never spills onto the cards beside it. */
   --shadow-rest: 0 1px 2px rgb(0 5 35 / 0.04);
   --shadow: 0 1px 2px rgb(0 5 35 / 0.06), 0 10px 20px -10px rgb(0 5 35 / 0.18);
+  --shadow-btn: 0 6px 12px -6px rgb(0 5 35 / 0.45);
   --shadow-menu: 0 16px 40px rgb(0 5 35 / 0.1);
   --shadow-mock:
     0 2px 4px rgb(0 0 0 / 0.12), 0 16px 32px rgb(0 0 0 / 0.2),
@@ -196,6 +198,7 @@
   /* Motion */
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-linear: linear;
+  --dur-press: 0.1s;
   --dur-fast: 0.18s;
   --dur-base: 0.2s;
   --dur: 0.25s;
