@@ -5,7 +5,7 @@
 ---
 
 <div
-  class="banner"
+  class="banner on-navy"
   id="cookie-banner"
   role="dialog"
   aria-label="Cookie choices"
@@ -40,13 +40,15 @@
 <style>
   .banner {
     position: fixed;
-    right: 0;
-    bottom: 0;
-    left: 0;
+    right: var(--space-5);
+    bottom: var(--space-5);
+    left: var(--space-5);
     z-index: var(--z-banner);
+    max-width: var(--banner-panel-max);
+    margin: 0 auto;
     padding: var(--space-5) var(--space-6);
-    border-top: 1px solid var(--line);
-    background: var(--surface);
+    border-radius: var(--r-panel-sm);
+    background: var(--navy);
     box-shadow: var(--shadow-banner);
     font-size: var(--text-14);
   }
@@ -62,15 +64,13 @@
     gap: var(--space-4);
     align-items: center;
     justify-content: space-between;
-    max-width: var(--wrap-max);
-    margin: 0 auto;
   }
   p {
     flex: 1 1 var(--banner-text-basis);
-    color: var(--ink);
+    color: var(--on-navy);
   }
   p a {
-    color: var(--navy);
+    color: var(--sky);
     text-decoration: underline;
     text-underline-offset: var(--nudge);
   }
@@ -83,15 +83,16 @@
     min-width: var(--banner-btn-min);
     height: var(--btn-h-sm);
     padding: 0 var(--space-5);
-    border: 1px solid var(--navy);
+    border: 1px solid var(--on-navy);
     border-radius: var(--r-pill);
-    background: var(--navy);
-    color: var(--on-navy);
+    background: var(--on-navy);
+    color: var(--navy);
     font-size: var(--text-14);
     font-weight: var(--weight-medium);
     cursor: pointer;
   }
   button:hover {
-    background: var(--navy-2);
+    border-color: var(--sky-soft);
+    background: var(--sky-soft);
   }
 </style>
