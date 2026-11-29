@@ -20,10 +20,16 @@ const panels = ".hero .panel, .closing .panel";
 // Full size: no scale set, or the end of a scale animation.
 const fullSize = /^(none|1)$/;
 
+// Opacity of each rendered match. Parts that layout hides, such as the hero
+// mocks on phones, are skipped.
 const opacities = (page: Page, selector: string) =>
   page
     .locator(selector)
-    .evaluateAll((els) => els.map((e) => getComputedStyle(e).opacity));
+    .evaluateAll((els) =>
+      els
+        .filter((e) => e.checkVisibility())
+        .map((e) => getComputedStyle(e).opacity),
+    );
 const allShown = async (page: Page, selector: string) =>
   (await opacities(page, selector)).every((o) => o === "1");
 
@@ -110,4 +116,22 @@ test("the motion runs: reveals settle, the hero recedes, the closing panel grows
     .evaluate((e) => e.getBoundingClientRect().top + scrollY);
   await page.evaluate((y) => scrollTo(0, y - innerHeight + 40), top);
   await expect.poll(() => scaleOf(".closing .panel")).toBeLessThan(1);
+});
+
+test("an FAQ answer opens at an even pace", async ({ page }) => {
+  await page.goto("/");
+  const item = page.locator(".faq details").nth(1);
+  await item.scrollIntoViewIfNeeded();
+  const h = await item.evaluate(async (d) => {
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    const height = () => d.getBoundingClientRect().height;
+    const closed = height();
+    d.querySelector("summary")?.click();
+    await wait(150);
+    const mid = height();
+    await wait(800);
+    return { closed, mid, open: height() };
+  });
+  expect(h.mid).toBeGreaterThan(h.closed);
+  expect(h.mid).toBeLessThan(h.open);
 });

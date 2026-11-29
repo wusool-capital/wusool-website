@@ -98,7 +98,7 @@ const parts = (item: Item) => {
     border: 1px solid var(--line);
     border-radius: var(--r-pill);
     transition:
-      transform var(--dur-mid) var(--ease),
+      transform var(--dur-open) var(--ease-soft),
       background var(--dur-base);
   }
   details[open] summary > :global(.icon) {
@@ -119,6 +119,26 @@ const parts = (item: Item) => {
     max-width: var(--measure-body);
     padding: 0 var(--space-12) var(--space-6) 0;
     color: var(--muted);
+  }
+  details[open] p {
+    animation: rise var(--dur-pane) var(--ease) both;
+  }
+  /* The answer's height grows and shrinks at an even pace. Browsers without
+     these features open it at once. */
+  @supports (interpolate-size: allow-keywords) {
+    details {
+      interpolate-size: allow-keywords;
+    }
+    details::details-content {
+      block-size: 0;
+      overflow-y: clip;
+      transition:
+        block-size var(--dur-open) var(--ease-soft),
+        content-visibility var(--dur-open) allow-discrete;
+    }
+    details[open]::details-content {
+      block-size: auto;
+    }
   }
   @media (max-width: 1080px) {
     .faq {
