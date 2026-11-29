@@ -108,7 +108,7 @@ When a publish run fails, the `notify-failure` job posts to Slack channel `C0CH5
 
 ## One pin at a time
 
-Publishing an insight with "Pin to top of /insights" ticked, or a report with "Pin to banner" ticked, unticks every other one, drafts included. The newest tick wins. This is the Sanity Function `unpin-others` (`studio/sanity.blueprint.ts`, `studio/functions/unpin-others`). It runs for every write path, and Sanity gives it its own token, so there is no secret to store.
+Publishing an insight with "Pin to top of /insights" ticked, or a report with "Pin to banner" ticked, unticks every other one, drafts included. The newest publish wins: publishing a small edit to an older ticked item makes it the pin again. This is the Sanity Function `unpin-others` (`studio/sanity.blueprint.ts`, `studio/functions/unpin-others`). It runs for every write path, and Sanity gives it its own token, so there is no secret to store.
 
 - Deploy once by an organisation admin: `cd studio && npx sanity blueprints deploy`. Redeploy after any change to the Function.
 - Each insight or report it unticks starts one more CI deploy through the webhook above. The runs queue.

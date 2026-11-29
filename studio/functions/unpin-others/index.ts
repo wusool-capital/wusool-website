@@ -1,5 +1,5 @@
 // Publishing an insight with "Pin to top of /insights" ticked, or a report with
-// "Pin to banner" ticked, unticks every other one, so the newest tick wins.
+// "Pin to banner" ticked, unticks every other one, so the newest publish wins.
 // Same rule as wusool-infra's article sync. Runs for every write path (Studio,
 // API, the wusool-content skill).
 import { documentEventHandler } from "@sanity/functions";
@@ -24,7 +24,7 @@ const pinnedQuery = (type: PinType) =>
 export async function unpinOthers(client: SanityClient, doc: Pinned) {
   const ids = await client.fetch<string[]>(
     pinnedQuery(doc._type),
-    { id: doc._id.replace(/^drafts\./, ""), pinnedAt: doc._updatedAt },
+    { id: doc._id, pinnedAt: doc._updatedAt },
     { perspective: "raw" },
   );
   if (!ids.length) return;

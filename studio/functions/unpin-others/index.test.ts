@@ -47,7 +47,7 @@ test("insights pin unticks the others, drafts included", async () => {
 test("report pin uses bannerPinned", async () => {
   const { client, calls } = fakeClient(["r1"]);
   await unpinOthers(client as never, {
-    _id: "drafts.y",
+    _id: "y",
     _type: "report",
     _updatedAt: "2026-01-01T00:00:00Z",
   });
