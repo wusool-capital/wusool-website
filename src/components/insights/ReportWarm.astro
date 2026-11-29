@@ -1,0 +1,28 @@
+---
+// Warms the tools app report reader before it is needed: on the report page
+// itself and on its companion insight. The report data stays uncached
+// (no-store, it varies with the unlock cookie), so only the shell is fetched.
+interface Props {
+  slug: string;
+}
+const { slug } = Astro.props;
+const TOOLS = "https://tools.wusoolcapital.com";
+// Copied from the tools app's /report/ page. When it bumps a ?v=, that file
+// is not warmed until this list is updated. Nothing breaks.
+const shell = [
+  `/report/?slug=${encodeURIComponent(slug)}`,
+  "/report/00-styles.css?v=8",
+  "/shared/submission-id.js?v=1",
+  "/shared/analytics.js?v=6",
+  "/shared/interactive.js?v=9",
+  "/report/10-main.js?v=16",
+  "/shared/height.js?v=3",
+];
+---
+
+<link rel="preconnect" href={TOOLS} />
+{/* The report's page images come from the tools app's Sanity project. */}
+<link rel="preconnect" href="https://cdn.sanity.io" />
+{shell.map((path) => (
+  <link rel="prefetch" href={TOOLS + path} />
+))}

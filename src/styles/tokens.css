@@ -121,6 +121,14 @@
   --defer-size: 1200px;
   /* Report first-page preview width. */
   --preview-w: 420px;
+  /* Report reader placeholder, matched to the tools app's first page so the
+     swap to the real report does not move. Insets are % of the reader width. */
+  --report-bg: #f7f5f0;
+  --report-inset-top: 5.7%;
+  --report-inset-x: 2.87%;
+  --report-page-ratio: 210 / 297;
+  --r-report-page: 0.88% / 0.62%;
+  --shadow-report-page: 0 2px 10px rgb(0 0 0 / 0.25);
   /* Team card headshot. */
   --headshot: 120px;
   --headshot-lg: 240px;
