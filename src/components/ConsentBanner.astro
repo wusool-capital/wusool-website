@@ -10,14 +10,7 @@
   role="dialog"
   aria-label="Cookie choices"
 >
-  <div class="wave" aria-hidden="true">
-    <svg viewBox="0 0 1200 40" preserveAspectRatio="none">
-      <path d="M0 0V16Q150 40 300 16T600 16T900 16T1200 16V0Z"></path>
-    </svg>
-    <svg viewBox="0 0 1200 40" preserveAspectRatio="none">
-      <path d="M0 0V22Q150 6 300 22T600 22T900 22T1200 22V0Z"></path>
-    </svg>
-  </div>
+  <span class="flow" aria-hidden="true"></span>
   <div class="inner">
     <p>
       We use cookies and similar tools to see how our site and tools are used,
@@ -62,38 +55,44 @@
     box-shadow: var(--shadow-banner);
     font-size: var(--text-14);
   }
-  /* Two layered waves drift along the top edge, in the announcement bar's
-     light blue. They set the banner apart from the navy hero behind it.
-     Each path repeats every half its width, so sliding by half loops
-     without a seam. Motion stops under prefers-reduced-motion (global.css). */
-  .wave {
+  /* Ripples travel along the top edge in the announcement bar's light blue,
+     set apart from the navy hero behind. Each layer is a repeating radial
+     gradient whose rings move outward as --wave-phase runs through one
+     period, so the loop has no seam. Two sources cross, which gives the
+     wave interference. Motion stops under prefers-reduced-motion
+     (global.css). */
+  @property --wave-phase {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+  }
+  .flow {
     position: absolute;
     inset: 0 0 auto;
     z-index: -1;
     height: var(--banner-flow-h);
-    overflow: hidden;
+    background-image:
+      repeating-radial-gradient(
+        circle at 22% 330%,
+        var(--flow) var(--wave-phase),
+        transparent calc(var(--wave-phase) + var(--wave-period) / 2),
+        var(--flow) calc(var(--wave-phase) + var(--wave-period))
+      ),
+      repeating-radial-gradient(
+        circle at 78% 330%,
+        var(--flow) var(--wave-phase),
+        transparent calc(var(--wave-phase) + var(--wave-period) / 2),
+        var(--flow) calc(var(--wave-phase) + var(--wave-period))
+      );
     filter: saturate(2);
-    pointer-events: none;
-  }
-  .wave svg {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 200%;
-    max-width: none;
-    height: 100%;
-    fill: var(--flow);
+    mask-image: linear-gradient(to bottom, var(--navy), transparent);
     opacity: var(--wave-opacity);
+    pointer-events: none;
     animation: wave var(--dur-wave) var(--ease-linear) infinite;
-  }
-  .wave svg + svg {
-    opacity: var(--wave-back-opacity);
-    animation-duration: var(--dur-flow);
-    animation-direction: reverse;
   }
   @keyframes wave {
     to {
-      transform: translateX(-50%);
+      --wave-phase: var(--wave-period);
     }
   }
   /* Visible in the HTML so it paints with the page. A visitor who already
