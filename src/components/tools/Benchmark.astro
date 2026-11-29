@@ -88,12 +88,12 @@ import NotSellingYet from "./NotSellingYet.astro";
   /* Same feedback as Button: a lift on hover with a mouse, a press on
      click. */
   @media (hover: hover) {
-    .bm :global(.act:hover) {
+    .bm :global(.act:not(:disabled):hover) {
       box-shadow: var(--shadow-btn);
       transform: translateY(var(--btn-lift));
     }
   }
-  .bm :global(.act:active) {
+  .bm :global(.act:not(:disabled):active) {
     box-shadow: none;
     transform: scale(var(--press));
     transition-duration: var(--dur-press);

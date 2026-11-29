@@ -75,6 +75,21 @@ test.describe("with reduced motion", () => {
       for (const panel of await page.locator(panels).all())
         await expect(panel).toHaveCSS("scale", "none");
     });
+
+  test("an FAQ answer opens at once", async ({ page }) => {
+    await page.goto("/");
+    const item = page.locator(".faq details").nth(1);
+    await item.scrollIntoViewIfNeeded();
+    const h = await item.evaluate(async (d) => {
+      const el = d as HTMLElement;
+      el.querySelector("summary")?.click();
+      await new Promise((r) => requestAnimationFrame(r));
+      const first = el.offsetHeight;
+      await new Promise((r) => setTimeout(r, 500));
+      return { first, open: el.offsetHeight };
+    });
+    expect(h.first).toBe(h.open);
+  });
 });
 
 for (const path of pages)
@@ -114,11 +129,20 @@ test("the motion runs: reveals settle, the hero recedes, the closing panel grows
       )
       .toBeLessThan(0);
 
-  // Revealed parts use the settle animation.
-  await expect(page.locator(".reveal.in").first()).toHaveCSS(
-    "animation-name",
-    "settle",
+  // A part entering the screen runs the settle animation.
+  const band = page.locator(".closing .band");
+  await band.evaluate((e) =>
+    e.scrollIntoView({ block: "center", behavior: "instant" }),
   );
+  await expect
+    .poll(() =>
+      band.evaluate((e) =>
+        e
+          .getAnimations()
+          .some((a) => (a as CSSAnimation).animationName === "settle"),
+      ),
+    )
+    .toBe(true);
 
   // Just as the closing panel enters it is smaller than full size.
   const top = await page
@@ -175,3 +199,37 @@ for (const b of buttons)
     );
     await expect(button).toHaveCSS("box-shadow", "none");
   });
+
+test("partner quiz matches show, even before their cards scroll into view", async ({
+  page,
+}) => {
+  await page.goto("/partners");
+  const card = page.locator("[data-directory] [data-partner]").first();
+  const pick = await card.evaluate((c) => ({
+    need: (c as HTMLElement).dataset.category ?? "",
+    size: ((c as HTMLElement).dataset.sizes ?? "").split(" ")[0],
+    location: ((c as HTMLElement).dataset.locations ?? "").split(" ")[0],
+  }));
+  const choose = (css: string) =>
+    page
+      .locator("[data-quiz] label", { has: page.locator(css) })
+      .first()
+      .click();
+  await page.locator("[data-quiz] summary").click();
+  await choose(`input[name="need"][value="${pick.need}"]`);
+  await choose(
+    pick.size ? `input[value="${pick.size}"]` : 'input[name="size"]',
+  );
+  await choose(
+    pick.location
+      ? `input[value="${pick.location}"]`
+      : 'input[name="location"]',
+  );
+  await choose('input[name="horizon"]');
+  await page.locator('[data-quiz] button[type="submit"]').click();
+  const matches = page.locator("[data-quiz-list] [data-partner]");
+  await expect(matches).not.toHaveCount(0);
+  await expect
+    .poll(() => allShown(page, "[data-quiz-list] [data-partner]"))
+    .toBe(true);
+});
