@@ -92,7 +92,7 @@ const jsonLd = graph([
   top="page"
   bottom="page"
 >
-  <ReportWarm slot="head" slug={r.slug} />
+  <ReportWarm slot="head" eager />
   <header class="head">
     <div class="wrap split">
       <div>
@@ -310,11 +310,19 @@ const jsonLd = graph([
     display: grid;
     margin-top: var(--space-6);
   }
-  /* The ghost and the iframe share one cell, so the report draws over it. */
+  /* The ghost and the iframe share one cell. The ghost sits on top until
+     the report is ready. */
   .reader > :global(*) {
     grid-area: 1 / 1;
   }
+  /* Spans the ghost so it is on screen whenever the ghost is. Chrome pauses
+     offscreen cross-origin frames, and a 1px frame above the viewport never
+     reports its height. */
+  .reader > :global(iframe) {
+    min-height: 100%;
+  }
   .ghost {
+    z-index: var(--z-ghost);
     padding: var(--report-inset-top) var(--report-inset-x) 0;
     background: var(--report-bg);
   }

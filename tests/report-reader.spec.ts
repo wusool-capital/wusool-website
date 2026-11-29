@@ -37,8 +37,15 @@ test("reader holds the cover until the report is tall enough", async ({
 
   release();
   const iframe = reader.locator("iframe");
-  await expect(iframe).toHaveCSS("height", "120px");
+  await expect(iframe).toHaveAttribute("style", /height: 120px/);
   await expect(ghost).toBeVisible();
+  // The frame spans the cover, so it is on screen whenever the cover is.
+  // Chrome pauses offscreen cross-origin frames and they stop reporting.
+  const [frameBox, ghostBox] = await Promise.all([
+    iframe.boundingBox(),
+    ghost.boundingBox(),
+  ]);
+  expect(frameBox?.height).toBeGreaterThanOrEqual(ghostBox?.height ?? Infinity);
 
   const frame = page.frames().find((f) => f.url().includes("/report/"));
   if (!frame) throw new Error("report iframe missing");
@@ -49,6 +56,8 @@ test("reader holds the cover until the report is tall enough", async ({
   await expect(ghost).toBeHidden();
 });
 
+const SCRIPT = "https://tools.wusoolcapital.com/report/10-main.js?v=16";
+
 for (const path of [`/reports/${SLUG}`, "/insights/gcc-padel-report-2026"]) {
   test(`${path} warms the tools host`, async ({ page }) => {
     await page.goto(path);
@@ -58,10 +67,21 @@ for (const path of [`/reports/${SLUG}`, "/insights/gcc-padel-report-2026"]) {
         'link[rel="preconnect"][href="https://tools.wusoolcapital.com"]',
       ),
     ).toHaveCount(1);
-    await expect(
-      head.locator(
-        `link[rel="prefetch"][href="https://tools.wusoolcapital.com/report/?slug=${SLUG}"]`,
-      ),
-    ).toHaveCount(1);
+    // The iframe document is not reused from a prefetch, so it is not warmed.
+    await expect(head.locator('link[href*="/report/?slug="]')).toHaveCount(0);
   });
 }
+
+test("insight page prefetches the report scripts", async ({ page }) => {
+  await page.goto("/insights/gcc-padel-report-2026");
+  await expect(
+    page.locator(`head link[rel="prefetch"][href="${SCRIPT}"]`),
+  ).toHaveCount(1);
+});
+
+test("report page preloads the report scripts", async ({ page }) => {
+  await page.goto(`/reports/${SLUG}`);
+  await expect(
+    page.locator(`head link[rel="preload"][as="script"][href="${SCRIPT}"]`),
+  ).toHaveCount(1);
+});
