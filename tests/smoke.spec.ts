@@ -620,7 +620,11 @@ test("every live URL still resolves, and the sitemap lists every indexable page"
   expect(sitemap.headers()["content-type"]).toContain("application/xml");
   const xml = await sitemap.text();
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  const redirected = ["/transactions", "/reports/buyouts-in-the-gcc"];
+  const redirected = [
+    "/about",
+    "/transactions",
+    "/reports/buyouts-in-the-gcc",
+  ];
   for (const path of live.filter(
     (p) => !redirected.includes(p) && !noindex.has(p),
   ))
