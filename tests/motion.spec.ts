@@ -118,7 +118,7 @@ test("the motion runs: reveals settle, the hero recedes, the closing panel grows
   await expect.poll(() => scaleOf(".closing .panel")).toBeLessThan(1);
 });
 
-test("an FAQ answer opens at an even pace", async ({ page }) => {
+test("an FAQ answer opens with a short animation", async ({ page }) => {
   await page.goto("/");
   const item = page.locator(".faq details").nth(1);
   await item.scrollIntoViewIfNeeded();
@@ -126,8 +126,10 @@ test("an FAQ answer opens at an even pace", async ({ page }) => {
     const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
     const height = () => d.getBoundingClientRect().height;
     const closed = height();
+    const frame = () => new Promise((r) => requestAnimationFrame(r));
     d.querySelector("summary")?.click();
-    await wait(150);
+    await frame();
+    await frame();
     const mid = height();
     await wait(800);
     return { closed, mid, open: height() };
