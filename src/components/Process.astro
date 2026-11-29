@@ -150,6 +150,8 @@ const panes = await Promise.all(
     place-items: center;
     min-height: var(--feature-min-h);
     padding: var(--space-7);
+    /* Keeps the mock's shadow inside the navy panel. */
+    overflow: hidden;
     border-radius: var(--r-panel);
     background: var(--navy);
   }

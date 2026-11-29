@@ -1,6 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 
-// Landing pages share the motion: hero, scroll reveals and closing panel.
+// Pages with the motion: every landing page, plus pages that share the hero
+// or the closing panel.
 const pages = [
   "/",
   "/sell",
@@ -10,15 +11,21 @@ const pages = [
   "/valuation-tool",
   "/deal-readiness-tool",
   "/benchmark",
+  "/industries/technology",
+  "/partners",
+  "/refer",
+  "/styleguide",
 ];
 const panels = ".hero .panel, .closing .panel";
 // Full size: no scale set, or the end of a scale animation.
 const fullSize = /^(none|1)$/;
 
-const revealOpacities = (page: Page) =>
+const opacities = (page: Page, selector: string) =>
   page
-    .locator(".reveal")
+    .locator(selector)
     .evaluateAll((els) => els.map((e) => getComputedStyle(e).opacity));
+const allShown = async (page: Page, selector: string) =>
+  (await opacities(page, selector)).every((o) => o === "1");
 
 // Scrolls down half a screen at a time so every reveal enters the viewport.
 const scrollThrough = (page: Page) =>
@@ -36,9 +43,10 @@ test.describe("with JavaScript off", () => {
   for (const path of pages)
     test(`${path} shows every part`, async ({ page }) => {
       await page.goto(path);
-      const opacities = await revealOpacities(page);
-      expect(opacities.length).toBeGreaterThan(0);
-      expect(opacities.every((o) => o === "1")).toBe(true);
+      expect((await opacities(page, ".reveal")).length).toBeGreaterThan(0);
+      expect(await allShown(page, ".reveal")).toBe(true);
+      await expect(page.locator("h1")).toHaveCSS("opacity", "1");
+      await expect.poll(() => allShown(page, ".hero .visual > *")).toBe(true);
     });
 });
 
@@ -48,7 +56,7 @@ test.describe("with reduced motion", () => {
     test(`${path} shows every part and does not move it`, async ({ page }) => {
       await page.goto(path);
       await expect(page.locator("h1")).toHaveCSS("opacity", "1");
-      expect((await revealOpacities(page)).every((o) => o === "1")).toBe(true);
+      expect(await allShown(page, ".reveal")).toBe(true);
       await page.evaluate(() => scrollTo(0, innerHeight));
       for (const panel of await page.locator(panels).all())
         await expect(panel).toHaveCSS("scale", "none");
@@ -62,8 +70,44 @@ for (const path of pages)
     await page.goto(path);
     await expect(page.locator("h1")).toHaveCSS("opacity", "1");
     await scrollThrough(page);
-    await expect
-      .poll(async () => (await revealOpacities(page)).every((o) => o === "1"))
-      .toBe(true);
+    await expect.poll(() => allShown(page, ".reveal")).toBe(true);
     await expect(page.locator(".closing .panel")).toHaveCSS("scale", fullSize);
   });
+
+test("the motion runs: reveals settle, the hero recedes, the closing panel grows", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto("/");
+  const scaleOf = (selector: string) =>
+    page
+      .locator(selector)
+      .evaluate((e) => Number(getComputedStyle(e).scale.split(" ")[0]));
+
+  // Halfway through the hero's exit it is smaller, and its mocks sit higher.
+  await page.evaluate(() => scrollTo(0, innerHeight / 2));
+  await expect.poll(() => scaleOf(".hero .panel")).toBeLessThan(1);
+  if (!isMobile)
+    await expect
+      .poll(() =>
+        page
+          .locator(".hero .visual")
+          .evaluate((e) =>
+            parseFloat(getComputedStyle(e).translate.split(" ")[1] ?? "0"),
+          ),
+      )
+      .toBeLessThan(0);
+
+  // Revealed parts use the settle animation.
+  await expect(page.locator(".reveal.in").first()).toHaveCSS(
+    "animation-name",
+    "settle",
+  );
+
+  // Just as the closing panel enters it is smaller than full size.
+  const top = await page
+    .locator(".closing .panel")
+    .evaluate((e) => e.getBoundingClientRect().top + scrollY);
+  await page.evaluate((y) => scrollTo(0, y - innerHeight + 40), top);
+  await expect.poll(() => scaleOf(".closing .panel")).toBeLessThan(1);
+});
