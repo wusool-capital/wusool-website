@@ -1,6 +1,8 @@
 ---
 // Card for an insight or report: cover image, topic, title, excerpt, meta.
 // Data attributes drive the hub's topic and format filters.
+import ArrowLink from "../ArrowLink.astro";
+
 interface Props {
   href: string;
   image: string;
@@ -45,7 +47,12 @@ const {
     {topic && <span class="topic">{topic}</span>}
     <h3>{title}</h3>
     {excerpt && <p>{excerpt}</p>}
-    {meta && <span class="meta">{meta}</span>}
+    {(meta || size === "lead") && (
+      <div class="foot">
+        {meta && <span class="meta">{meta}</span>}
+        {size === "lead" && <ArrowLink>Read insight</ArrowLink>}
+      </div>
+    )}
   </div>
 </a>
 
@@ -95,14 +102,53 @@ const {
     color: var(--muted);
     font-size: var(--text-15);
   }
-  .meta {
+  .foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
     margin-top: auto;
     padding-top: var(--space-2);
+  }
+  .meta {
     color: var(--muted);
     font-size: var(--text-sm);
   }
+  .card:hover :global(.link .icon) {
+    transform: translateX(var(--nudge));
+  }
+  /* Tinted panel from the home page lead card. The bento stretches the lead;
+     the image takes the spare height so the text block never has a gap. */
+  .card--lead {
+    border-color: var(--sky);
+    background: var(--sky-soft);
+  }
+  .card--lead img {
+    flex: 1;
+  }
+  .card--lead .body {
+    flex: none;
+    gap: var(--space-3);
+  }
   .card--lead h3 {
-    font-size: var(--text-post-lead);
+    font-size: var(--text-h2);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-display);
+    text-wrap: balance;
+  }
+  .card--lead p {
+    font-size: var(--text-17);
+  }
+  .card--lead .foot {
+    margin-top: var(--space-3);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--sky);
+  }
+  @media (min-width: 721px) {
+    .card--lead .body {
+      padding: var(--space-6) var(--space-8) var(--space-8);
+    }
   }
   @media (min-width: 1081px) {
     .card--wide {
