@@ -56,17 +56,15 @@
     box-shadow: var(--shadow-banner);
     font-size: var(--text-14);
   }
-  /* The glow is a sine and a cosine wave, drawn by scripts/banner-wave.ts in
-     the announcement bar's light blue. It sets the banner apart from the navy
-     hero behind it. */
+  /* A flowing mesh gradient in the site's blues, drawn by
+     scripts/banner-wave.ts. It sets the banner apart from the navy hero
+     behind it. */
   .flow {
     position: absolute;
     inset: 0 0 auto;
     z-index: -1;
     width: 100%;
     height: var(--banner-flow-h);
-    color: var(--flow);
-    filter: saturate(2);
     opacity: var(--wave-opacity);
     pointer-events: none;
   }
