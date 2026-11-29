@@ -79,6 +79,13 @@ const {
     font-size: var(--text-base);
     transition: border-color var(--dur-fast);
   }
+  /* The select draws a Phosphor caret, inset as far as its text. */
+  .ctl :global(select) {
+    padding-right: calc(var(--space-3) * 2 + var(--select-caret-size));
+    appearance: none;
+    background: var(--surface) var(--select-caret) no-repeat right
+      var(--space-3) center / var(--select-caret-size);
+  }
   .ctl :global(input:focus-visible),
   .ctl :global(select:focus-visible),
   .ctl :global(textarea:focus-visible) {
