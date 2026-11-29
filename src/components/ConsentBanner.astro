@@ -10,6 +10,7 @@
   role="dialog"
   aria-label="Cookie choices"
 >
+  <span class="flow" aria-hidden="true"></span>
   <div class="inner">
     <p>
       We use cookies and similar tools to see how our site and tools are used,
@@ -47,10 +48,45 @@
     max-width: var(--banner-panel-max);
     margin: 0 auto;
     padding: var(--space-6) var(--space-8);
+    overflow: hidden;
+    isolation: isolate;
     border-radius: var(--r-panel-sm);
     background: var(--navy);
     box-shadow: var(--shadow-banner);
     font-size: var(--text-14);
+  }
+  /* The announcement bar's flowing glow, along the top edge. It sets the
+     banner apart from the navy hero behind it. Motion stops under
+     prefers-reduced-motion (global.css). */
+  .flow {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -1;
+    height: var(--banner-flow-h);
+    background-image: repeating-linear-gradient(
+      var(--flow-angle),
+      var(--flow) 0%,
+      var(--flow) 7.14%,
+      transparent 14.29%,
+      var(--flow) 21.43%,
+      transparent 28.57%,
+      var(--flow) 35.71%,
+      transparent 42.86%,
+      var(--flow) 50%
+    );
+    background-size: 200% 100%;
+    filter: saturate(2);
+    mask-image: linear-gradient(to bottom, var(--navy), transparent);
+    pointer-events: none;
+    animation: flow var(--dur-flow) var(--ease-linear) infinite;
+  }
+  @keyframes flow {
+    from {
+      background-position: 0% 0;
+    }
+    to {
+      background-position: 100% 0;
+    }
   }
   /* Visible in the HTML so it paints with the page. A visitor who already
      chose gets the "consented" class from the head script in Base.astro. */
