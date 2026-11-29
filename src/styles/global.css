@@ -146,9 +146,11 @@ p {
 }
 
 /* Every disclosure (FAQ answers, the mobile contents list, tool details, the
-   partner quiz) grows and shrinks quickly, fast at the start and easing to a
-   stop. The clip margin keeps focus rings and button shadows whole. Browsers
-   without these features, and reduced motion, open it at once. */
+   partner quiz) grows quickly, fast at the start and easing to a stop. It
+   shrinks a little slower and fades, so the text never sits clipped at the
+   end and then pops away. The clip margin keeps focus rings and button
+   shadows whole. Browsers without these features, and reduced motion, open
+   it at once. */
 @supports (interpolate-size: allow-keywords) {
   @media (prefers-reduced-motion: no-preference) {
     details {
@@ -156,14 +158,22 @@ p {
     }
     details::details-content {
       block-size: 0;
+      opacity: 0;
       overflow: clip;
       overflow-clip-margin: var(--space-3);
       transition:
-        block-size var(--dur-open) var(--ease),
-        content-visibility var(--dur-open) allow-discrete;
+        block-size var(--dur-close) var(--ease-close),
+        opacity var(--dur-close) var(--ease-close),
+        content-visibility var(--dur-close) allow-discrete;
     }
+    /* The open state carries the opening timing. Opacity is not in it, so
+       the content appears at once and each disclosure keeps its own entry. */
     details[open]::details-content {
       block-size: auto;
+      opacity: 1;
+      transition:
+        block-size var(--dur-open) var(--ease),
+        content-visibility var(--dur-open) allow-discrete;
     }
   }
 }
