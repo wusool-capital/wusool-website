@@ -83,5 +83,5 @@ For copy, comments, commit messages and reports: no em dashes, no "it's not X, i
 - `scripts/pending-routes.json`: live-site paths not built yet. Links to them pass the link checks. Remove a path in the feature that builds it. Must be empty by feature 12.
 - `lighthouserc.cjs`: mobile Performance 95+, Accessibility, Best Practices and SEO 100, LCP under 2.0s, TBT under 150ms, CLS under 0.05. Add a URL per new template.
 - `tests/smoke.spec.ts`: Playwright at desktop and mobile widths. Add each new page.
-- `tests/consent.spec.ts`: each consent choice matches the live banner (cookie, consent mode, Clarity, tools bridge, iframe message, event). Clarity loads only after Accept all.
+- `tests/consent.spec.ts`: each consent choice matches the live banner (cookie, consent mode, tools bridge, iframe message, event). There is no Clarity.
 - Manual on the staging URL at each report: Ahrefs Site Audit (health 95+, zero errors), Rich Results Test, securityheaders.com (A or better).

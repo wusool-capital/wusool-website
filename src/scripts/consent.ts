@@ -1,18 +1,15 @@
 // Consent banner logic, ported from the live site. See ConsentBanner.astro.
 type Choice = "declined" | "cookies" | "all";
 type Fn = (...args: unknown[]) => void;
-type Queued = Fn & { q?: unknown[] };
 const w = window as unknown as {
   dataLayer: unknown[];
   gtag?: Fn;
-  clarity?: Queued;
   WusoolAnalytics?: { setConsent?: (granted: boolean) => void };
   wusoolConsent?: unknown;
 };
 
 const NAME = "wusool_analytics_consent";
 const VERSION = "2026-10";
-const CLARITY_ID = "vngmb7f75n";
 const banner = document.getElementById("cookie-banner") as HTMLElement;
 
 const get = () =>
@@ -24,22 +21,6 @@ const remember = (granted: boolean) => {
     /* storage blocked */
   }
 };
-
-// Clarity runs only after "Accept all".
-let clarityLoaded = false;
-const loadClarity = () => {
-  if (clarityLoaded) return;
-  clarityLoaded = true;
-  const s = document.createElement("script");
-  s.async = true;
-  s.src = `https://www.clarity.ms/tag/${CLARITY_ID}`;
-  document.head.appendChild(s);
-};
-const clarityConsent = (all: boolean) =>
-  w.clarity?.("consentv2", {
-    ad_Storage: "denied",
-    analytics_Storage: all ? "granted" : "denied",
-  });
 
 // Defaults, as on the live site.
 w.dataLayer = w.dataLayer || [];
@@ -64,13 +45,6 @@ gtag("consent", "default", {
   ad_personalization: "denied",
   wait_for_update: 500,
 });
-if (!w.clarity) {
-  const q: unknown[] = [];
-  w.clarity = Object.assign((...args: unknown[]) => void q.push(args), { q });
-}
-clarityConsent(initial === "all");
-if (initial === "all") loadClarity();
-
 function set(v: Choice) {
   const domain = location.hostname.includes("wusoolcapital.com")
     ? ";domain=.wusoolcapital.com"
@@ -80,8 +54,6 @@ function set(v: Choice) {
   gtag("consent", "update", {
     analytics_storage: v === "all" || v === "cookies" ? "granted" : "denied",
   });
-  if (v === "all") loadClarity();
-  clarityConsent(v === "all");
   // PostHog replay is bundled with its events, so only Accept all turns it on.
   w.WusoolAnalytics?.setConsent?.(v === "all");
   const msg = { type: "wusool-consent", choice: v, version: VERSION };
