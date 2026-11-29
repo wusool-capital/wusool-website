@@ -92,6 +92,20 @@ const year = new Date().getFullYear();
     );
     pointer-events: none;
   }
+  /* The panel grows to full size as it scrolls in, ending well before the
+     page bottom, so it is always full size at the end. */
+  @supports (animation-timeline: view()) {
+    .panel {
+      animation: closing-grow var(--ease-linear) both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 50%;
+    }
+  }
+  @keyframes closing-grow {
+    from {
+      scale: var(--closing-from);
+    }
+  }
   footer {
     position: relative;
     padding: var(--space-12) var(--space-12) var(--space-8);
