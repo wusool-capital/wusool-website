@@ -6,6 +6,9 @@
 type Ph = {
   __loaded?: boolean;
   capture: (name: string, props: object, options?: object) => void;
+  set_config?: (config: object) => void;
+  startSessionRecording?: () => void;
+  stopSessionRecording?: () => void;
 };
 type Event = [name: string, props: Record<string, string>, options?: object];
 
@@ -24,6 +27,7 @@ const posthog = () => (window as unknown as { posthog?: Ph }).posthog;
 
 let queue: Event[] = [];
 let timer: ReturnType<typeof setInterval> | undefined;
+let recording = false;
 let started = false;
 let done = false;
 let abandoned = false;
@@ -33,6 +37,19 @@ const seen = new Set<string>();
 function flush() {
   const ph = posthog();
   if (!ph?.__loaded) return false;
+  // Replay runs on tool pages only: embed.js starts PostHog with it off. Every
+  // input is masked (PostHog's default), which covers the contact fields. The
+  // project's replay switch in PostHog still decides whether anything records.
+  if (!recording) {
+    recording = true;
+    ph.set_config?.({
+      disable_session_recording: false,
+      session_recording: { recordHeaders: false, recordBody: false },
+      enable_recording_console_log: false,
+      capture_performance: false,
+    });
+    ph.startSessionRecording?.();
+  }
   for (const [name, props, options] of queue) ph.capture(name, props, options);
   queue = [];
   return true;
@@ -82,7 +99,11 @@ if (tool) {
   window.addEventListener("wusool-consent", (e) => {
     if ((e as CustomEvent).detail?.choice === "all") {
       if (!flush()) wait();
-    } else queue = [];
+    } else {
+      queue = [];
+      recording = false;
+      posthog()?.stopSessionRecording?.();
+    }
   });
   for (const type of ["input", "change", "click"])
     document.addEventListener(

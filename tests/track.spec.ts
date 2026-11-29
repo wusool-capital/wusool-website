@@ -15,10 +15,18 @@ async function setup(page: Page, choice?: string, baseURL = "") {
         { name: "wusool_analytics_consent", value: choice, url: baseURL },
       ]);
   await page.addInitScript(() => {
-    const w = window as unknown as { posthog: object; calls: Call[] };
+    const w = window as unknown as {
+      posthog: object;
+      calls: Call[];
+      replay: string[];
+    };
     w.calls = [];
+    w.replay = [];
     w.posthog = {
       __loaded: true,
+      set_config: () => w.replay.push("config"),
+      startSessionRecording: () => w.replay.push("start"),
+      stopSessionRecording: () => w.replay.push("stop"),
       capture: (n: string, p: Record<string, string>) => w.calls.push([n, p]),
     };
   });
@@ -37,6 +45,8 @@ async function setup(page: Page, choice?: string, baseURL = "") {
 
 const calls = (page: Page) =>
   page.evaluate(() => (window as unknown as { calls: Call[] }).calls);
+const replay = (page: Page) =>
+  page.evaluate(() => (window as unknown as { replay: string[] }).replay);
 const names = async (page: Page) => (await calls(page)).map((c) => c[0]);
 
 const finish = (page: Page) =>
@@ -56,6 +66,7 @@ test("after Accept all the tool sends its funnel, with only tool, language and s
   await finish(page);
   await expect.poll(() => names(page)).toContain("tool_completed");
   const got = await names(page);
+  expect(await replay(page)).toEqual(["config", "start"]);
   expect(got[0]).toBe("tool_opened");
   expect(got).toContain("tool_started");
   expect(got).toContain("tool_step_completed");
@@ -74,6 +85,7 @@ for (const choice of ["declined", "cookies"]) {
     await page.goto("/deal-readiness-tool");
     await finish(page);
     expect(await calls(page)).toEqual([]);
+    expect(await replay(page)).toEqual([]);
   });
 }
 
@@ -95,4 +107,5 @@ test("a first-time visitor's events are dropped on Decline", async ({
   await page.locator('[data-consent="declined"]').click();
   await finish(page);
   expect(await calls(page)).toEqual([]);
+  expect(await replay(page)).not.toContain("start");
 });
