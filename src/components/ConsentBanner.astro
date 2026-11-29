@@ -10,6 +10,7 @@
   role="dialog"
   aria-label="Cookie choices"
 >
+  <canvas class="flow" aria-hidden="true"></canvas>
   <div class="inner">
     <p>
       We use cookies and similar tools to see how our site and tools are used,
@@ -35,6 +36,7 @@
 
 <script>
   import "../scripts/consent";
+  import "../scripts/banner-wave";
 </script>
 
 <style>
@@ -47,10 +49,24 @@
     max-width: var(--banner-panel-max);
     margin: 0 auto;
     padding: var(--space-6) var(--space-8);
+    overflow: hidden;
+    isolation: isolate;
     border-radius: var(--r-panel-sm);
     background: var(--navy);
     box-shadow: var(--shadow-banner);
     font-size: var(--text-14);
+  }
+  /* A flowing mesh gradient in the site's blues, drawn by
+     scripts/banner-wave.ts. It sets the banner apart from the navy hero
+     behind it. */
+  .flow {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -1;
+    width: 100%;
+    height: var(--banner-flow-h);
+    opacity: var(--wave-opacity);
+    pointer-events: none;
   }
   /* Visible in the HTML so it paints with the page. A visitor who already
      chose gets the "consented" class from the head script in Base.astro. */
