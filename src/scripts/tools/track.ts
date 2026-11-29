@@ -10,7 +10,7 @@ type Ph = {
   startSessionRecording?: () => void;
   stopSessionRecording?: () => void;
 };
-type Event = [name: string, props: Record<string, string>, options?: object];
+type Queued = [name: string, props: Record<string, string>, options?: object];
 
 const TOOLS: Record<string, string> = {
   "/benchmark": "benchmark",
@@ -25,7 +25,7 @@ const choice = () =>
   (document.cookie.match(/(?:^|; )wusool_analytics_consent=([^;]+)/) ?? [])[1];
 const posthog = () => (window as unknown as { posthog?: Ph }).posthog;
 
-let queue: Event[] = [];
+let queue: Queued[] = [];
 let timer: ReturnType<typeof setInterval> | undefined;
 let recording = false;
 let started = false;
@@ -34,7 +34,17 @@ let abandoned = false;
 let lastStep: string | undefined;
 const seen = new Set<string>();
 
+// Analytics must never break a tool, so a failing PostHog call is swallowed.
 function flush() {
+  try {
+    return send();
+  } catch {
+    queue = [];
+    return true;
+  }
+}
+
+function send() {
   const ph = posthog();
   if (!ph?.__loaded) return false;
   // Replay runs on tool pages only: embed.js starts PostHog with it off. Every
@@ -101,6 +111,8 @@ if (tool) {
       if (!flush()) wait();
     } else {
       queue = [];
+      clearInterval(timer);
+      timer = undefined;
       recording = false;
       posthog()?.stopSessionRecording?.();
     }
@@ -111,7 +123,9 @@ if (tool) {
       (e) => {
         if (
           started ||
-          !(e.target as Element).closest?.("input,select,textarea,button,label")
+          !(e.target as Element).closest?.(
+            "main input,main select,main textarea,main button,main label",
+          )
         )
           return;
         started = true;

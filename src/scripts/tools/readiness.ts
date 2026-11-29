@@ -49,7 +49,7 @@ if (root) {
 
   const show = (n: number) => {
     steps.forEach((s, i) => (s.hidden = i !== n));
-    if (n > cur) step(`step_${cur}`);
+    if (n > cur) step(`step_${cur + 1}`);
     cur = n;
     $("[data-progress]").hidden = n < 1 || n > SECTIONS.length;
     marks.forEach((m, i) => {

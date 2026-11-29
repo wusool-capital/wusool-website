@@ -97,6 +97,8 @@ test("a first-time visitor's events wait for the banner: sent on Accept all", as
   expect(await calls(page)).toEqual([]);
   await page.locator('[data-consent="all"]').click();
   await expect.poll(() => names(page)).toContain("tool_opened");
+  // The banner click is not the visitor starting the tool.
+  expect(await names(page)).not.toContain("tool_started");
 });
 
 test("a first-time visitor's events are dropped on Decline", async ({
