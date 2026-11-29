@@ -97,4 +97,20 @@
     border-color: var(--sky-soft);
     background: var(--sky-soft);
   }
+  /* Phones keep the compact spacing from before the wider desktop panel. */
+  @media (max-width: 720px) {
+    .banner {
+      padding: var(--space-5) var(--space-6);
+    }
+    .inner {
+      gap: var(--space-4);
+    }
+    p {
+      max-width: none;
+      line-height: inherit;
+    }
+    .choices {
+      gap: var(--space-2);
+    }
+  }
 </style>
