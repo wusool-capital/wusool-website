@@ -46,7 +46,7 @@
     z-index: var(--z-banner);
     max-width: var(--banner-panel-max);
     margin: 0 auto;
-    padding: var(--space-5) var(--space-6);
+    padding: var(--space-6) var(--space-8);
     border-radius: var(--r-panel-sm);
     background: var(--navy);
     box-shadow: var(--shadow-banner);
@@ -61,13 +61,15 @@
   .inner {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-4);
+    gap: var(--space-6) var(--space-10);
     align-items: center;
     justify-content: space-between;
   }
   p {
     flex: 1 1 var(--banner-text-basis);
+    max-width: var(--measure-body);
     color: var(--on-navy);
+    line-height: var(--leading-prose);
   }
   p a {
     color: var(--sky);
@@ -77,7 +79,7 @@
   .choices {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2);
+    gap: var(--space-3);
   }
   button {
     min-width: var(--banner-btn-min);
