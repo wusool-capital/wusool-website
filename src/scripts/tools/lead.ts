@@ -1,4 +1,5 @@
-import { completed } from "./track";
+import { firstTouch, urlUtm } from "../site-track";
+import { completed, newId } from "./track";
 
 // Shared by the three tools: one JSON POST to the tools API, the analytics
 // block that rides with a lead, and the messages for each way a call fails.
@@ -26,7 +27,7 @@ export const FAIL_TEXT: Record<Fail, string> = {
     "We could not reach the server. Check your connection and try again.",
 };
 
-export const newId = () => crypto.randomUUID();
+export { newId };
 
 // "example.com" from "https://www.example.com/about".
 export const cleanDomain = (v: string) =>
@@ -61,12 +62,7 @@ export function analytics() {
   const consent = /(?:^|; )wusool_analytics_consent=all(?:;|$)/.test(
     document.cookie,
   );
-  const q = new URLSearchParams(location.search);
-  const utm: Record<string, string> = {};
-  for (const k of ["source", "medium", "campaign", "term", "content"]) {
-    const v = q.get(`utm_${k}`)?.trim().slice(0, 200);
-    if (v) utm[k] = v;
-  }
+  const utm = consent ? firstTouch() : urlUtm();
   const visitor_id = consent ? visitorId() : undefined;
   return {
     consent,

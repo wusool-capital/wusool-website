@@ -17,6 +17,7 @@ import {
   type VcRow,
 } from "../../lib/tools/valuation";
 import { analytics, cleanDomain, newId, post } from "./lead";
+import { step } from "./track";
 
 const LOADING_MS = 10_000;
 // The analysis can take a few minutes. After this the lead goes on what landed.
@@ -274,6 +275,7 @@ function init(root: HTMLElement) {
     current = r;
     window.addEventListener("pagehide", () => send(r));
 
+    step("gate");
     form.hidden = true;
     results.hidden = true;
     loading.hidden = false;
@@ -347,6 +349,7 @@ function init(root: HTMLElement) {
     set("status", label);
     if (!r.shown) {
       r.shown = true;
+      step("results");
       loading.hidden = true;
       results.hidden = false;
       title.focus();

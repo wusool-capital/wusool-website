@@ -181,6 +181,27 @@ for (const [choice, consent] of [
   });
 }
 
+// First-touch campaign tags: after Accept all, the first visit's tags win over a later link's.
+test("first-touch UTM tags win across visits after Accept all", async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  await context.addCookies([
+    { name: "wusool_analytics_consent", value: "all", url: baseURL ?? "" },
+  ]);
+  const sent = await mockApi(page, {
+    "/readiness/score": () => ({ body: SCORED }),
+  });
+  await page.goto("/deal-readiness-tool?utm_source=news&utm_medium=email");
+  await page.goto("/deal-readiness-tool?utm_source=later");
+  await readiness(page);
+  expect(sent("/readiness/score")[0].body.analytics).toMatchObject({
+    consent: true,
+    utm: { source: "news", medium: "email" },
+  });
+});
+
 // The visitor id is PostHog's distinct id. It rides with a lead only after
 // Accept all and only once PostHog has loaded; an email-shaped id never goes.
 for (const [choice, id, expected] of [

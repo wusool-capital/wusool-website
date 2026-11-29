@@ -95,7 +95,7 @@ function init(root: HTMLElement) {
 
   const go = (n: number) => {
     steps.forEach((s, i) => (s.hidden = i !== n - 1));
-    if (n > 1) step(`step_${n - 1}`);
+    if (n > 1) step(`step-${n - 1}`);
     root.scrollIntoView();
     steps[n - 1]
       .querySelector<HTMLElement>("[tabindex='-1']")
