@@ -164,6 +164,14 @@ export const report = defineType({
       group: "gate",
       readOnly: true,
     }),
+    defineField({
+      name: "renderedPdf",
+      description: "Set by the tools app: the report's printed PDF.",
+      type: "string",
+      group: "gate",
+      readOnly: true,
+      hidden: true,
+    }),
   ],
   preview: { select: { title: "title", subtitle: "silo" } },
 });
