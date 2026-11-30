@@ -691,6 +691,10 @@ test("robots.txt lists the sitemap once and llms.txt uses the approved values", 
 }) => {
   const robots = await (await request.get("/robots.txt")).text();
   expect(robots.match(/^Sitemap:/gm)?.length).toBe(1);
+  // Bots with their own group ignore the * rules, so every group needs it.
+  expect(robots.match(/^Disallow: \/studio$/gm)?.length).toBe(
+    robots.match(/^User-agent:/gm)?.length,
+  );
   const llms = await (await request.get("/llms.txt")).text();
   expect(llms).toContain("6 weeks to first offer");
   expect(llms).toContain("$1M to $25M");
