@@ -71,7 +71,7 @@ For copy, comments, commit messages and reports: no em dashes, no "it's not X, i
 ## Deploys
 
 - Every PR gets a preview URL comment (`pr-<n>`) once the gates pass.
-- Merge to `main` deploys the `wusool-website` Worker (`https://wusool-website.jules-aa2.workers.dev`, noindex). At launch, attach `wusoolcapital.com` to this Worker and remove the noindex rule in `public/_headers`, with Jules's approval.
+- Merge to `main` deploys the `wusool-website` Worker. It serves `www.wusoolcapital.com` as a Custom Domain (`routes` in `wrangler.jsonc`). The staging URL `https://wusool-website.jules-aa2.workers.dev` stays noindex through a host-scoped rule in `public/_headers`; keep that rule. `wusoolcapital.com` goes to www through a Cloudflare Redirect Rule. Keep `workers_dev` and `preview_urls` set to true: with a route in the config, wrangler turns both off by default.
 - A Sanity publish starts CI on `main` through a webhook (README, "Content deploys"). When that commit already passed every gate, it only builds, runs `check:dist` and deploys.
 - Needs the `CLOUDFLARE_API_TOKEN` repo secret.
 

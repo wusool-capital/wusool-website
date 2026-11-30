@@ -5,6 +5,13 @@
   "compatibility_date": "2026-10-01",
   // Lets Workers Builds publish a preview URL per branch (wrangler preview).
   "previews": {},
+  // Production domain. Every deploy attaches it. In CI, wrangler replaces an
+  // existing DNS record for the host in the same call, so there is no gap.
+  "routes": [{ "pattern": "www.wusoolcapital.com", "custom_domain": true }],
+  // A route turns workers.dev and preview URLs off by default. Staging and the
+  // PR preview links need both.
+  "workers_dev": true,
+  "preview_urls": true,
   "assets": {
     "directory": "./dist",
     "html_handling": "drop-trailing-slash",
