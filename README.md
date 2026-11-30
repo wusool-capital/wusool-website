@@ -72,7 +72,7 @@ Every pull request must pass these checks:
 GitHub Actions runs the gates on every pull request and on every push to `main`. The site is built once, then the checks run in parallel on that build. Lighthouse is split across four runners.
 
 - **Pull requests:** once every gate passes, CI comments a preview URL on the PR.
-- **Merges to `main`:** they deploy the `wusool-website` Worker. The Worker is noindex until launch.
+- **Merges to `main`:** they deploy the `wusool-website` Worker, which serves `www.wusoolcapital.com` as a Custom Domain (`routes` in `wrangler.jsonc`). The staging URL on workers.dev stays noindex. A Cloudflare Redirect Rule sends `wusoolcapital.com` to www.
 
 - **Sanity publishes:** a Sanity webhook starts CI on `main`. If that commit already passed every gate, the run only builds, runs `check:dist` and deploys (about 2 minutes). Otherwise it runs every gate first.
 
