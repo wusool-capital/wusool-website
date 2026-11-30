@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 
 // Pages to smoke test. Add each new page as it ships.
 const pages = [
@@ -107,19 +107,24 @@ test("process tabs switch panes", async ({ page }) => {
   await expect(page.getByRole("tabpanel")).toContainText("Buyer shortlist");
 });
 
-// Safari can run scripts before the CSS loads, so the interval token may not
-// be readable yet. The tabs must then hold still, not switch every frame.
-test("process tabs hold without the interval token", async ({ page }) => {
+// Counts process tab switches over 1.5s, with --tab-interval set to `value`
+// in the CSS. An empty value removes the token.
+async function processSwitches(page: Page, value: string) {
   await page.route("**/*.css", async (route) => {
     const res = await route.fetch();
-    const body = (await res.text()).replace(/--tab-interval:[^;}]+;?/g, "");
+    const body = (await res.text()).replace(
+      /--tab-interval:[^;}]+/g,
+      value && `--tab-interval:${value}`,
+    );
     await route.fulfill({ response: res, body });
   });
   await page.goto("/");
   await page
     .locator("[data-process]")
-    .evaluate((el) => el.scrollIntoView({ block: "start" }));
-  const switches = await page.evaluate(
+    .evaluate((el) =>
+      el.scrollIntoView({ block: "start", behavior: "instant" }),
+    );
+  return page.evaluate(
     () =>
       new Promise<number>((done) => {
         const tabs = [
@@ -139,7 +144,19 @@ test("process tabs hold without the interval token", async ({ page }) => {
         requestAnimationFrame(tick);
       }),
   );
-  expect(switches).toBe(0);
+}
+
+// Safari can run scripts before the CSS loads, so the interval token may not
+// be readable yet. The tabs must then hold still, not switch every frame.
+test("process tabs hold without the interval token", async ({ page }) => {
+  expect(await processSwitches(page, "")).toBe(0);
+});
+
+// A short token gives about three switches in 1.5s. Every frame gives 90.
+test("process tabs advance at the token interval", async ({ page }) => {
+  const switches = await processSwitches(page, "0.4s");
+  expect(switches).toBeGreaterThan(0);
+  expect(switches).toBeLessThan(6);
 });
 
 // Title, H1 and meta per landing page (live values, with PRD 13 fixes).
