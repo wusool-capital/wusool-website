@@ -1,9 +1,6 @@
 // Auto-advance every --tab-interval while visible; stop after a manual pick.
 document.querySelectorAll<HTMLElement>("[data-process]").forEach((root) => {
   const tabs = [...root.querySelectorAll<HTMLButtonElement>("[role=tab]")];
-  const interval =
-    parseFloat(getComputedStyle(root).getPropertyValue("--tab-interval")) *
-    1000;
   let current = 0;
   let timer: number | undefined;
   let auto = !matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -34,6 +31,12 @@ document.querySelectorAll<HTMLElement>("[data-process]").forEach((root) => {
   };
   const start = () => {
     if (!auto) return;
+    // Read when the block comes into view, not at load. Safari can run this
+    // script before the CSS arrives, and a NaN delay switches every frame.
+    const interval =
+      parseFloat(getComputedStyle(root).getPropertyValue("--tab-interval")) *
+      1000;
+    if (!(interval > 0)) return;
     clearInterval(timer);
     timer = window.setInterval(
       () => show((current + 1) % tabs.length),

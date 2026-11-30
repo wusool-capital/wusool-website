@@ -107,6 +107,41 @@ test("process tabs switch panes", async ({ page }) => {
   await expect(page.getByRole("tabpanel")).toContainText("Buyer shortlist");
 });
 
+// Safari can run scripts before the CSS loads, so the interval token may not
+// be readable yet. The tabs must then hold still, not switch every frame.
+test("process tabs hold without the interval token", async ({ page }) => {
+  await page.route("**/*.css", async (route) => {
+    const res = await route.fetch();
+    const body = (await res.text()).replace(/--tab-interval:[^;}]+;?/g, "");
+    await route.fulfill({ response: res, body });
+  });
+  await page.goto("/");
+  await page
+    .locator("[data-process]")
+    .evaluate((el) => el.scrollIntoView({ block: "start" }));
+  const switches = await page.evaluate(
+    () =>
+      new Promise<number>((done) => {
+        const tabs = [
+          ...document.querySelectorAll("[data-process] [role=tab]"),
+        ];
+        const selected = () =>
+          tabs.findIndex((t) => t.getAttribute("aria-selected") === "true");
+        let last = selected();
+        let count = 0;
+        const t0 = performance.now();
+        const tick = () => {
+          if (selected() !== last) count++;
+          last = selected();
+          if (performance.now() - t0 < 1500) requestAnimationFrame(tick);
+          else done(count);
+        };
+        requestAnimationFrame(tick);
+      }),
+  );
+  expect(switches).toBe(0);
+});
+
 // Title, H1 and meta per landing page (live values, with PRD 13 fixes).
 const landing = [
   {
