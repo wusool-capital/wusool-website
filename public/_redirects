@@ -6,3 +6,8 @@
 /reports/buyouts-in-the-gcc /reports/how-to-fund-a-buyout-in-the-uae-and-gcc-2026-playbook 301
 /about /team 301
 /about/ /team 301
+
+# Editors reach the hosted Sanity Studio from the site. 302 so browsers do not
+# cache it if the Studio host changes.
+/studio https://wusool-capital.sanity.studio 302
+/studio/* https://wusool-capital.sanity.studio/:splat 302
