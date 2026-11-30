@@ -686,6 +686,22 @@ test("every live URL still resolves, and the sitemap lists every indexable page"
     );
 });
 
+test("/studio sends editors to the hosted Sanity Studio, keeping deep links", async ({
+  request,
+}) => {
+  for (const [path, target] of [
+    ["/studio", "https://wusool-capital.sanity.studio"],
+    [
+      "/studio/structure/insight",
+      "https://wusool-capital.sanity.studio/structure/insight",
+    ],
+  ]) {
+    const res = await request.get(path, { maxRedirects: 0 });
+    expect(res.status()).toBe(302);
+    expect(res.headers().location?.replace(/\/$/, "")).toBe(target);
+  }
+});
+
 test("robots.txt lists the sitemap once and llms.txt uses the approved values", async ({
   request,
 }) => {
