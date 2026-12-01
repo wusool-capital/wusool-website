@@ -1,6 +1,12 @@
 import { defineField, defineType } from "sanity";
 import { silos } from "./options";
-import { SEO_DESCRIPTION, SEO_TITLE, inRange, required } from "./validation";
+import {
+  SEO_DESCRIPTION,
+  SEO_TITLE,
+  htmlFileSize,
+  inRange,
+  required,
+} from "./validation";
 
 // Type name and the tools app fields (html, htmlFile, rendered*, freePages,
 // interactive, bannerPinned) kept from the original Sanity project.
@@ -143,6 +149,7 @@ export const report = defineType({
       title: "HTML bundle",
       type: "file",
       group: "gate",
+      validation: (r) => r.custom(htmlFileSize),
     }),
     defineField({ name: "freePages", type: "number", group: "gate" }),
     defineField({ name: "interactive", type: "boolean", group: "gate" }),
