@@ -39,6 +39,11 @@ test("the message shows the size to one decimal", async () => {
   assert.match(String(await check(24_300_000).result), /is 24\.3 MB/);
 });
 
+test("a blank html field still checks the file, as the tools app does", async () => {
+  const { result } = check(HTML_FILE_MAX_BYTES + 1, { html: "  " });
+  assert.match(String(await result), /is 20\.1 MB/);
+});
+
 test("no file, a rich text report or an old html page skips the check", async () => {
   const empty = htmlFileSize(undefined, {
     document: {},
