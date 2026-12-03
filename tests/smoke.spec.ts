@@ -917,7 +917,7 @@ test("referral calculator shows 10% of a 5% fee for the chosen deal value, witho
   ).toHaveCount(3);
 });
 
-test("referral form opens, needs the owner's agreement for an introduction, and thanks without any request", async ({
+test("referral form opens and needs the owner's agreement for an introduction", async ({
   page,
 }) => {
   const external: string[] = [];
@@ -940,13 +940,8 @@ test("referral form opens, needs the owner's agreement for an introduction, and 
   await dialog.getByLabel("Mobile").fill("+971500000000");
   await dialog.getByLabel(/Privacy Policy/).check();
   await dialog.getByRole("button", { name: "Send" }).click();
-  // Blocked until the owner has agreed.
+  // Blocked until the owner has agreed, so nothing is sent.
   await expect(dialog.locator("#refer-thanks")).toBeHidden();
-  await dialog.getByLabel(/owner has agreed/).check();
-  await dialog.getByRole("button", { name: "Send" }).click();
-  await expect(
-    dialog.getByRole("heading", { name: "Thank you" }),
-  ).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   expect(external).toEqual([]);

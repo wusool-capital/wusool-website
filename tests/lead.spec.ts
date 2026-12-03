@@ -555,3 +555,72 @@ test("a negative benchmark amount is refused before the answers go", async ({
   expect(msg).toBe("Enter 0 or more.");
   await expect(page.locator("[data-step='3']")).toBeHidden();
 });
+
+// Referral form: posts to /refer, thanks on success, keeps the form on failure.
+async function fillRefer(page: Page, type: "register" | "introduce") {
+  await page.goto("/refer");
+  await page
+    .locator('[data-form="refer"][data-source="refer-closing"]')
+    .click();
+  const dialog = page.getByRole("dialog", {
+    name: "Become a referral partner",
+  });
+  if (type === "introduce")
+    await dialog.getByLabel("Introduce a business owner now").check();
+  await dialog.getByLabel("Name").fill("Test Referrer");
+  await dialog.getByLabel("Firm").fill("Test Firm");
+  await dialog.getByLabel("Email").fill("test@example.com");
+  await dialog.getByLabel("Mobile").fill("+971500000000");
+  await dialog.getByLabel(/Privacy Policy/).check();
+  return dialog;
+}
+
+test("referral form sends the introduction to the tools API, then thanks", async ({
+  page,
+}) => {
+  const sent = await mockApi(page, {
+    "/refer": () => ({ body: { ok: true, run_id: "r1" } }),
+  });
+  const dialog = await fillRefer(page, "introduce");
+  await dialog.getByLabel(/owner has agreed/).check();
+  await dialog.getByRole("button", { name: "Send" }).click();
+  await expect(
+    dialog.getByRole("heading", { name: "Thank you" }),
+  ).toBeFocused();
+  const calls = sent("/refer");
+  expect(calls).toHaveLength(1);
+  expect(calls[0].body).toMatchObject({
+    source: "refer-closing",
+    type: "introduce",
+    name: "Test Referrer",
+    firm: "Test Firm",
+    email: "test@example.com",
+    phone: "+971500000000",
+    owner_consent: true,
+    privacy: true,
+  });
+  expect(calls[0].body).not.toHaveProperty("notes");
+  expect(typeof calls[0].body.submission_id).toBe("string");
+  expect(calls[0].body.analytics).toMatchObject({ consent: false });
+});
+
+test("referral form keeps the details and retries with the same id after a failure", async ({
+  page,
+}) => {
+  const sent = await mockApi(page, {
+    "/refer": (n) => (n === 1 ? { status: 500 } : { body: { ok: true } }),
+  });
+  const dialog = await fillRefer(page, "register");
+  await dialog.getByRole("button", { name: "Send" }).click();
+  await expect(dialog.getByRole("alert")).toHaveText(FAIL_SERVER);
+  await expect(dialog.getByLabel("Name")).toHaveValue("Test Referrer");
+  await dialog.getByRole("button", { name: "Send" }).click();
+  await expect(
+    dialog.getByRole("heading", { name: "Thank you" }),
+  ).toBeVisible();
+  const [first, second] = sent("/refer");
+  expect(first.body.owner_consent).toBe(false);
+  expect(second.body.submission_id).toBe(first.body.submission_id);
+});
+
+const FAIL_SERVER = "Something went wrong on our side. Try again.";

@@ -1,7 +1,7 @@
 ---
 // Referral partner form (PRD 6.4), opened by any [data-form="refer"] button.
-// Front end only: submitting validates in the browser and shows a thank-you.
-// Nothing is sent yet; engineers wire the submit to contact@ and jules@.
+// Submitting validates in the browser, posts to the tools API (POST /refer)
+// and shows a thank-you. A failed send shows an error and keeps the form.
 import Field from "../tools/benchmark/Field.astro";
 import Icon from "../Icon.astro";
 import Button from "../Button.astro";
@@ -87,6 +87,7 @@ import Button from "../Button.astro";
         and consent to being contacted.
       </span>
     </label>
+    <p class="fail" id="refer-error" role="alert" hidden></p>
     <div class="send">
       <Button submit>Send</Button>
     </div>
@@ -171,6 +172,14 @@ import Button from "../Button.astro";
     font-size: var(--text-14);
   }
   .check[hidden] {
+    display: none;
+  }
+  .fail {
+    color: var(--navy);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+  }
+  .fail[hidden] {
     display: none;
   }
   .check {
