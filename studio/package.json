@@ -26,6 +26,9 @@
   },
   "overrides": {
     "undici": "^7.30.1",
+    "ws": "^8.23.1",
+    "dompurify": "^3.5.1",
+    "tar": "^8.1.2",
     "smol-toml": "^1.9.1",
     "@vercel/frameworks": {
       "js-yaml": "^4.1.1"
